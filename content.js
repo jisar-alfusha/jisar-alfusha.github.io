@@ -10,14 +10,16 @@ window.JISR_CONTENT = {
     "en": "Preparatory Interactive Books",
     "ru": "Подготовительные интерактивные книги",
     "fr": "Livres préparatoires interactifs",
-    "uz": "Tayyorlov interaktiv kitoblari"
+    "uz": "Tayyorlov interaktiv kitoblari",
+    "tr": "Etkileşimli Hazırlık Kitapları"
    },
    "desc": {
     "ar": "كتب المرحلة التمهيدية مقسمة إلى مستويات ووحدات ودروس، مع الصوت والتمارين وحفظ التقدم.",
     "en": "Preparatory-stage books by level, unit and lesson, with audio, exercises and saved progress.",
     "ru": "Книги подготовительного этапа по уровням, разделам и урокам — с аудио, упражнениями и сохранением прогресса.",
     "fr": "Livres de l'étape préparatoire par niveau, unité et leçon, avec audio, exercices et suivi de progression.",
-    "uz": "Tayyorlov bosqichi kitoblari daraja, boʻlim va darslar boʻyicha — audio, mashqlar va natijani saqlash bilan."
+    "uz": "Tayyorlov bosqichi kitoblari daraja, boʻlim va darslar boʻyicha — audio, mashqlar va natijani saqlash bilan.",
+    "tr": "Seviye, ünite ve derslere ayrılmış hazırlık kitapları; ses, alıştırma ve ilerleme kaydıyla."
    }
   },
   {
@@ -30,14 +32,16 @@ window.JISR_CONTENT = {
     "en": "Arabic Between Your Hands Interactive Series",
     "ru": "Интерактивная серия «Арабский язык перед тобой»",
     "fr": "Série interactive « L'arabe entre tes mains »",
-    "uz": "«Arab tili qoʻllaringizda» interaktiv turkumi"
+    "uz": "«Arab tili qoʻllaringizda» interaktiv turkumi",
+    "tr": "Etkileşimli «el-Arabiyyetü Beyne Yedeyk» Serisi"
    },
    "desc": {
     "ar": "جميع المستويات والأجزاء: كتاب الطالب وكتاب التدريبات والصوتيات والأنشطة والاختبارات والمراجعة.",
     "en": "All levels and parts: student book, workbook, audio, activities, tests and review.",
     "ru": "Все уровни и части: учебник, рабочая тетрадь, аудио, задания, тесты и повторение.",
     "fr": "Tous les niveaux et volumes : livre de l'élève, cahier d'exercices, audio, activités, tests et révision.",
-    "uz": "Barcha daraja va qismlar: oʻquvchi kitobi, mashq daftari, audio, faoliyatlar, testlar va takrorlash."
+    "uz": "Barcha daraja va qismlar: oʻquvchi kitobi, mashq daftari, audio, faoliyatlar, testlar va takrorlash.",
+    "tr": "Tüm seviyeler ve bölümler: öğrenci kitabı, alıştırma kitabı, ses kayıtları, etkinlikler, testler ve tekrar."
    }
   },
   {
@@ -50,14 +54,16 @@ window.JISR_CONTENT = {
     "en": "The Grammar Tree (Al-Ājurrūmiyyah)",
     "ru": "Дерево грамматики (Аль-Аджуррумия)",
     "fr": "L'arbre de la grammaire (Al-Ājurrūmiyya)",
-    "uz": "Nahv daraxti (Ojurrumiya)"
+    "uz": "Nahv daraxti (Ojurrumiya)",
+    "tr": "Nahiv Ağacı (el-Âcurrûmiyye)"
    },
    "desc": {
     "ar": "متن الآجرومية في النحو مشروحاً على هيئة شجرة: الأبواب وفروعها والأمثلة والتدريبات.",
     "en": "The Ājurrūmiyyah grammar text explained as a tree: chapters and their branches, examples and exercises.",
     "ru": "Грамматический трактат «Аль-Аджуррумия» в виде дерева: главы и их ветви, примеры и упражнения.",
     "fr": "Le traité de grammaire Al-Ājurrūmiyya expliqué sous forme d'arbre : chapitres, branches, exemples et exercices.",
-    "uz": "«Ojurrumiya» nahv matni daraxt shaklida sharhlangan: boblar, ularning shoxlari, misollar va mashqlar."
+    "uz": "«Ojurrumiya» nahv matni daraxt shaklida sharhlangan: boblar, ularning shoxlari, misollar va mashqlar.",
+    "tr": "Nahiv metni el-Âcurrûmiyye'nin ağaç biçiminde açıklaması: konular ve dalları, örnekler ve alıştırmalar."
    }
   },
   {
@@ -70,14 +76,16 @@ window.JISR_CONTENT = {
     "en": "Arabic Calligraphy",
     "ru": "Арабская каллиграфия",
     "fr": "Calligraphie arabe",
-    "uz": "Arab xattotligi"
+    "uz": "Arab xattotligi",
+    "tr": "Arap Hat Sanatı"
    },
    "desc": {
     "ar": "النسخ والرقعة والثلث وسائر الخطوط: قواعد الحروف والدروس المصورة والنماذج والتدريبات وأعمال الطلاب.",
     "en": "Naskh, Ruqʿah, Thuluth and more: letter rules, video lessons, models, practice and student work.",
     "ru": "Насх, рука, сулюс и другие почерки: правила букв, видеоуроки, образцы, практика и работы студентов.",
     "fr": "Naskh, Ruqʿa, Thuluth et autres styles : règles des lettres, leçons vidéo, modèles, exercices et travaux d'élèves.",
-    "uz": "Nasx, ruqʼa, suls va boshqa xatlar: harf qoidalari, video darslar, namunalar, mashqlar va talabalar ishlari."
+    "uz": "Nasx, ruqʼa, suls va boshqa xatlar: harf qoidalari, video darslar, namunalar, mashqlar va talabalar ishlari.",
+    "tr": "Nesih, rika, sülüs ve diğer yazı türleri: harf kuralları, video dersler, örnekler, alıştırmalar ve öğrenci çalışmaları."
    }
   },
   {
@@ -90,14 +98,16 @@ window.JISR_CONTENT = {
     "en": "Quran, Tajweed and Quranic Studies",
     "ru": "Коран, таджвид и коранические науки",
     "fr": "Coran, tajwid et sciences coraniques",
-    "uz": "Qurʼoni Karim, tajvid va Qurʼon ilmlari"
+    "uz": "Qurʼoni Karim, tajvid va Qurʼon ilmlari",
+    "tr": "Kur'an-ı Kerim, Tecvid ve Kur'an İlimleri"
    },
    "desc": {
     "ar": "المصحف الشريف والتلاوات وأحكام التجويد ومخارج الحروف وصفاتها والتطبيقات واختبارات التلاوة وعلوم القرآن.",
     "en": "The Mushaf and recitations, tajweed rules, articulation and qualities of letters, practice, recitation tests and Quranic sciences.",
     "ru": "Мусхаф и чтения, правила таджвида, артикуляция и свойства букв, практика, проверка чтения и коранические науки.",
     "fr": "Le Mushaf et les récitations, règles du tajwid, articulation et attributs des lettres, pratique, tests de récitation et sciences coraniques.",
-    "uz": "Mushaf va tilovatlar, tajvid qoidalari, harflarning maxraj va sifatlari, amaliyot, tilovat sinovlari va Qurʼon ilmlari."
+    "uz": "Mushaf va tilovatlar, tajvid qoidalari, harflarning maxraj va sifatlari, amaliyot, tilovat sinovlari va Qurʼon ilmlari.",
+    "tr": "Mushaf ve tilavetler, tecvid kuralları, harflerin mahreç ve sıfatları, uygulamalar, tilavet sınavları ve Kur'an ilimleri."
    }
   },
   {
@@ -110,14 +120,16 @@ window.JISR_CONTENT = {
     "en": "Arabic Grammar and Morphology",
     "ru": "Грамматика и морфология",
     "fr": "Grammaire et morphologie",
-    "uz": "Nahv va sarf"
+    "uz": "Nahv va sarf",
+    "tr": "Nahiv ve Sarf"
    },
    "desc": {
     "ar": "النحو والصرف والإعراب والتصريف بالأمثلة والخرائط الذهنية والجداول والاختبارات، ومنها سلسلة عائلات النحو.",
     "en": "Syntax, morphology, iʿrab and conjugation with examples, mind maps, tables and quizzes — including the Grammar Families series.",
     "ru": "Синтаксис, морфология, иʿраб и спряжение с примерами, ментальными картами, таблицами и тестами — включая серию «Семьи грамматики».",
     "fr": "Syntaxe, morphologie, iʿrab et conjugaison avec exemples, cartes mentales, tableaux et quiz — dont la série « Familles de la grammaire ».",
-    "uz": "Nahv, sarf, eʼrob va tasrif — misollar, aqliy xaritalar, jadvallar va testlar bilan, jumladan «Nahv oilalari» turkumi."
+    "uz": "Nahv, sarf, eʼrob va tasrif — misollar, aqliy xaritalar, jadvallar va testlar bilan, jumladan «Nahv oilalari» turkumi.",
+    "tr": "Örnekler, zihin haritaları, tablolar ve testlerle nahiv, sarf, i'rab ve çekim; «Nahiv Aileleri» serisi dâhil."
    }
   },
   {
@@ -130,14 +142,16 @@ window.JISR_CONTENT = {
     "en": "Academic Library and References",
     "ru": "Научная библиотека и справочники",
     "fr": "Bibliothèque académique et références",
-    "uz": "Ilmiy kutubxona va manbalar"
+    "uz": "Ilmiy kutubxona va manbalar",
+    "tr": "İlmî Kütüphane ve Kaynaklar"
    },
    "desc": {
     "ar": "الكتب العلمية والمعاجم العربية والمراجع اللغوية ومصادر البحث والكتب المساعدة للطلاب والمعلمين.",
     "en": "Scholarly books, Arabic dictionaries, linguistic references, research sources and aids for students and teachers.",
     "ru": "Научные книги, арабские словари, лингвистические справочники, источники для исследований и пособия для студентов и преподавателей.",
     "fr": "Ouvrages savants, dictionnaires arabes, références linguistiques, sources de recherche et aides pour élèves et enseignants.",
-    "uz": "Ilmiy kitoblar, arab lugʻatlari, til manbalari, tadqiqot manbalari va talaba hamda oʻqituvchilar uchun qoʻllanmalar."
+    "uz": "Ilmiy kitoblar, arab lugʻatlari, til manbalari, tadqiqot manbalari va talaba hamda oʻqituvchilar uchun qoʻllanmalar.",
+    "tr": "İlmî kitaplar, Arapça sözlükler, dil kaynakları, araştırma kaynakları, öğrenci ve öğretmenler için yardımcı kitaplar."
    }
   }
  ],
@@ -213,7 +227,8 @@ window.JISR_CONTENT = {
     "en": "Student Book 2, Part 1 — interactive edition protected by an access code.",
     "ru": "Учебник 2, часть 1 — интерактивное издание, защищённое кодом доступа.",
     "fr": "Livre de l'élève 2, partie 1 — édition interactive protégée par un code d'accès.",
-    "uz": "Oʻquvchi kitobi 2, 1-qism — kirish kodi bilan himoyalangan interaktiv nashr."
+    "uz": "Oʻquvchi kitobi 2, 1-qism — kirish kodi bilan himoyalangan interaktiv nashr.",
+    "tr": "Öğrenci Kitabı 2, 1. Bölüm — erişim koduyla korunan etkileşimli sürüm."
    },
    "ts": 1797254515012
   },
@@ -352,7 +367,8 @@ window.JISR_CONTENT = {
     "en": "A short lesson showing how the interactive reader works: pages, listening, exercises and saved progress.",
     "ru": "Короткий урок, показывающий работу интерактивной читалки: страницы, прослушивание, упражнения и сохранение прогресса.",
     "fr": "Une courte leçon qui montre le fonctionnement du lecteur interactif : pages, écoute, exercices et progression.",
-    "uz": "Interaktiv oʻqish vositasining ishlashini koʻrsatuvchi qisqa dars: sahifalar, tinglash, mashqlar va natijani saqlash."
+    "uz": "Interaktiv oʻqish vositasining ishlashini koʻrsatuvchi qisqa dars: sahifalar, tinglash, mashqlar va natijani saqlash.",
+    "tr": "Etkileşimli okuyucunun nasıl çalıştığını gösteren kısa bir ders: sayfalar, dinleme, alıştırmalar ve ilerleme kaydı."
    },
    "pages": [
     {
@@ -409,7 +425,8 @@ window.JISR_CONTENT = {
     "en": "Welcome to the Jisr Al-Fusha Global Learning Platform",
     "ru": "Добро пожаловать на глобальную учебную платформу «Джиср аль-Фусха»",
     "fr": "Bienvenue sur la plateforme mondiale d'apprentissage Jisr Al-Fusha",
-    "uz": "Jisr al-Fusho global taʼlim platformasiga xush kelibsiz"
+    "uz": "Jisr al-Fusho global taʼlim platformasiga xush kelibsiz",
+    "tr": "Jisr Al-Fusha Küresel Eğitim Platformu'na hoş geldiniz"
    }
   },
   {
@@ -421,7 +438,8 @@ window.JISR_CONTENT = {
     "en": "Books and curricula are being added to the library sections step by step",
     "ru": "Книги и программы постепенно добавляются в разделы библиотеки",
     "fr": "Les livres et programmes sont ajoutés progressivement aux sections de la bibliothèque",
-    "uz": "Kitoblar va dasturlar kutubxona boʻlimlariga bosqichma-bosqich qoʻshilmoqda"
+    "uz": "Kitoblar va dasturlar kutubxona boʻlimlariga bosqichma-bosqich qoʻshilmoqda",
+    "tr": "Kitaplar ve ders programları kütüphane bölümlerine adım adım ekleniyor"
    }
   }
  ],
