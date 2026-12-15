@@ -38,8 +38,10 @@ const hiddenTag=x=>x?`<span class="tag">${esc(t("hidden"))}</span>`:"";
 function secCard(s){const all=itemsOf(s.id),im=safeUrl(s.image);
  return `<a class="scard" href="#s-${esc(s.id)}">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:""}<span class="badge">${ic(s.icon)}</span><h3>${esc(L(s.name))}</h3><p>${esc(L(s.desc))}</p>${hiddenTag(s.visible===false)}<div class="ft"><span>${esc(t("availN"))}: ${all.filter(openable).length}</span><span>${esc(t("enter"))} ${fwd()}</span></div></a>`}
 const secRow=s=>`<a class="srow" href="#s-${esc(s.id)}">${ic(s.icon)}<h3>${esc(L(s.name))}</h3><p>${esc(L(s.desc))}</p>${hiddenTag(s.visible===false)}</a>`;
-function secGrid(){const a=secs(),on=a.filter(s=>itemsOf(s.id).some(openable)),off=a.filter(s=>!on.includes(s));
- return `<div class="secs">${on.map(secCard).join("")}</div>${off.length?`<h3 class="sub">${esc(t("secSoon"))}</h3><div class="soon">${off.map(secRow).join("")}</div>`:""}`}
+const vidCard=()=>`<a class="scard" href="#videos"><span class="badge">${ic("video")}</span><h3>${esc(t("vids"))}</h3><p>${esc(t("vidsS"))}</p><div class="ft"><span>${esc(t("vidN"))}: ${V.list.length}</span><span>${esc(t("enter"))} ${fwd()}</span></div></a>`;
+const vidRow=()=>`<a class="srow" href="#videos">${ic("video")}<h3>${esc(t("vids"))}</h3><p>${esc(t("vidsS"))}</p></a>`;
+function secGrid(){const a=secs(),on=a.filter(s=>itemsOf(s.id).some(openable)),off=a.filter(s=>!on.includes(s)),hv=V.list&&V.list.length;
+ return `<div class="secs">${on.map(secCard).join("")}${hv?vidCard():""}</div>${off.length||!hv?`<h3 class="sub">${esc(t("secSoon"))}</h3><div class="soon">${hv?"":vidRow()}${off.map(secRow).join("")}</div>`:""}`}
 const ARN=["","١","٢","٣","٤","٥","٦","٧","٨","٩"];
 function cover(i){const c=safeUrl(i.cover),bn=+i.bookNo||0,lock=i.locked?`<span class="lk" title="${esc(t("lockT"))}">${ic("lock")}</span>`:"";
  if(c)return `<div class="cov"><img src="${esc(c)}" alt="" loading="lazy">${lock}</div>`;
@@ -54,6 +56,36 @@ const personRow=p=>`<div class="cp1"><b>${esc(p.name)}</b><a class="cc tel" href
 function links(){const c=S.settings,o=[];if(c.email)o.push(["Email","mailto:"+c.email]);
  [["website","Website"],["youtube","YouTube"],["telegram","Telegram"],["instagram","Instagram"],["x","X"],["facebook","Facebook"]].forEach(([k,l])=>{if(safeUrl(c[k]))o.push([l,c[k]])});return o}
 
+/* ---------- الفيديوهات التفاعلية: يضيفها المعلمون من teacher.html ---------- */
+const V={list:null,err:false,full:{}},FB=window.JISR_FB||{};
+async function fbDoc(path){const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/${path}?key=${FB.apiKey}`);
+ if(r.status===404)return null;if(!r.ok)throw Error(r.status);const f=(await r.json()).fields||{},o={};for(const k in f)o[k]=f[k].stringValue??f[k].integerValue??"";return o}
+const okVid=v=>v&&/^[\w-]{11}$/.test(v.yt)&&/^[\w-]+$/.test(v.id);
+async function loadVids(force){
+ const c=store.get("vids");if(!V.list&&c&&Array.isArray(c.list))V.list=c.list.filter(okVid);
+ if(!FB.projectId){V.list=V.list||[];return}if(!force&&c&&Date.now()-c.t<12e4)return;
+ const was=JSON.stringify(V.list);
+ try{const d=await fbDoc("public/index");V.list=(d?JSON.parse(d.json):[]).filter(okVid);V.err=false;store.set("vids",{t:Date.now(),list:V.list})}catch(e){V.err=!V.list}
+ const k=(location.hash||"#home").slice(1).split("-")[0];if((was!==JSON.stringify(V.list)||V.err)&&(["home","library","videos","v"].includes(k)||(k==="search"&&S.q&&document.activeElement.id!=="sq"))&&!$(".yt iframe"))render(1)}
+const thumb=v=>`https://i.ytimg.com/vi/${v.yt}/mqdefault.jpg`;
+const vidTile=v=>{const sc=store.get("vq_"+v.id);return `<a class="vt" href="#v-${esc(v.id)}"><span class="th"><img src="${thumb(v)}" alt="" loading="lazy" width="320" height="180"><span class="pl">${ic("play","ico fill")}</span></span><b class="ar">${esc(v.title)}</b><small>${[v.level,v.teacher].filter(Boolean).map(esc).join(" · ")}</small>${v.qn?`<span class="tag ${sc?"gold":""}">${esc(sc?`${t("score")}: ${sc.s}/${sc.n}`:t("vidHasQ"))}</span>`:""}</a>`};
+const vidWait=()=>V.err?`<div class="panel empty"><p>${esc(t("vidErr"))}</p><button class="btn" data-a="vidRetry">${esc(t("vidRetry"))}</button></div>`:`<p class="muted">${esc(t("loading"))}</p>`;
+function vVideos(){const all=V.list||[],f=S.secF.videos||{},lv=[...new Set(all.map(v=>v.level).filter(Boolean))],list=all.filter(v=>!f.level||v.level===f.level);
+ const chip=(v,l)=>`<button class="chip" data-a="filter" data-k="level" data-s="videos" data-v="${esc(v)}" aria-pressed="${(f.level||"")===v}">${esc(l)}</button>`;
+ return pageHead(t("vids"),t("vidsS"),[["",t("vids")]])+`<section class="pgb"><div class="wrap">${!V.list?vidWait():!all.length?`<div class="panel empty"><span class="badge">${ic("video")}</span><p>${esc(t("vidsNone"))}</p><a class="btn line" href="#library">${esc(t("explore"))}</a></div>`:`${lv.length>1?`<div class="filters" role="group" aria-label="${esc(t("level"))}">${chip("",t("all"))}${lv.map(l=>chip(l,l)).join("")}</div>`:""}<div class="vts">${list.map(vidTile).join("")}</div>`}</div></section>`}
+function vVideo(id){const v=(V.list||[]).find(x=>x.id===id);
+ if(!v)return V.list&&!V.err?vNotFound():pageHead(t("vids"),"",[["#videos",t("vids")]])+`<section class="pgb"><div class="wrap">${vidWait()}</div></section>`;
+ return pageHead(v.title,v.desc,[["#videos",t("vids")],["",v.title]],`<div class="tags">${[["level",v.level],["vidT",v.teacher]].filter(x=>x[1]).map(([a,b])=>`<span class="tag">${esc(t(a))}: <span class="ar">${esc(b)}</span></span>`).join("")}</div>`,"ar")+`<section class="pgb"><div class="wrap vw"><div class="yt" id="ytb"><button type="button" data-a="vidPlay" data-y="${v.yt}" aria-label="${esc(t("vidPlay")+": "+v.title)}"><img src="https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg" alt=""><span class="pl">${ic("play","ico fill")}</span></button></div><a class="more" href="https://www.youtube.com/watch?v=${v.yt}" target="_blank" rel="noopener">${esc(t("vidYt"))}</a><div id="vqz">${v.qn?`<p class="muted">${esc(t("loading"))}</p>`:""}</div></div></section>`}
+async function startVideo(id){const v=(V.list||[]).find(x=>x.id===id);if(!v||!v.qn)return;
+ let q=V.full[id];if(!q){try{const d=await fbDoc("videos/"+id);q=JSON.parse(d.quiz).filter(x=>x&&Array.isArray(x.o));V.full[id]=q}catch(e){q=null}}
+ const el=$("#vqz");if(!el||location.hash!=="#v-"+id)return;
+ if(!q){el.innerHTML=`<p class="notice">${esc(t("vidErr"))} <button class="lk2" data-a="vidQuiz" data-i="${esc(id)}">${esc(t("vidRetry"))}</button></p>`;return}
+ el.innerHTML=`<article class="pg" style="min-height:0"><h2>${esc(t("vidQ"))}</h2><form id="vz" data-i="${esc(id)}">${q.map((x,n)=>`<div class="q"><p class="ar" lang="ar">${n+1}. ${esc(x.q)}</p>${x.o.map((o,m)=>`<label class="ar" lang="ar"><input type="radio" name="v${n}" value="${m}"> ${esc(o)}</label>`).join("")}</div>`).join("")}<div class="acts" style="align-items:center;margin-top:12px"><button class="btn">${esc(t("check"))}</button><b id="vsc" role="status" style="font-size:20px"></b></div></form></article>`}
+function checkVideo(f){const id=f.dataset.i,q=V.full[id];let s=0;q.forEach((x,n)=>f.querySelectorAll(`[name=v${n}]`).forEach((r,m)=>{const l=r.closest("label");l.classList.toggle("ok",m===x.a);l.classList.toggle("no",r.checked&&m!==x.a);if(r.checked&&m===x.a)s++}));
+ store.set("vq_"+id,{s,n:q.length});$("#vsc").textContent=`${t("score")}: ${s} / ${q.length}`}
+
+const J=window.JISR_JOIN;J.init({lang:()=>S.lang,t,esc,ic,pageHead:(...a)=>pageHead(...a),fb:FB});
+
 /* ---------- الصفحات ---------- */
 const bridge=()=>{const y=x=>560-430*(1-((x-700)/700)**2);let v="";for(let x=70;x<1400;x+=70)v+=`M${x} 560V${y(x).toFixed(0)}`;
  return `<svg class="bridge" viewBox="0 0 1400 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 560Q700 -300 1400 560" stroke-width="5"/><path d="M-30 560Q700 -345 1430 560" stroke-width="1.5"/><path d="${v}" stroke-width="1.5"/></svg>`};
@@ -61,9 +93,11 @@ const arch=()=>`<div class="arch"><svg viewBox="0 0 400 420" aria-hidden="true">
 function vHome(){
  const fe=pubItems().filter(openable).sort((a,b)=>(pct(b)%100>0)-(pct(a)%100>0)||(a.order||0)-(b.order||0)).slice(0,4);
  const first=pubItems().find(i=>i.type==="interactive"),c=S.settings,apps=[["Android",safeUrl(c.apk)],["iPhone",safeUrl(c.ios)]].filter(x=>x[1]);
- return `<section class="hero">${bridge()}<div class="wrap hw"><div class="ht"><h1>${esc(t("heroT"))}</h1><p>${esc(t("missionP"))}</p><div class="acts">${first?`<a class="btn gold" href="#i-${esc(first.id)}">${ic("book")} ${esc(t("startL"))}</a>`:""}<a class="btn ghost" href="#library">${esc(t("explore"))}</a></div></div>${arch()}</div></section>
+ return `<section class="hero">${bridge()}<div class="wrap hw"><div class="ht"><h1>${esc(t("heroT"))}</h1><p>${esc(t("missionP"))}</p><div class="acts">${first?`<a class="btn gold" href="#i-${esc(first.id)}">${ic("book")} ${esc(t("startL"))}</a>`:""}<a class="btn ghost" href="#library">${esc(t("explore"))}</a><a class="btn ghost" href="#join">${esc(J.text("sB"))}</a></div></div>${arch()}</div></section>
  ${fe.length?`<section class="band"><div class="wrap"><div class="sh"><div><h2>${esc(t("avail"))}</h2><p>${esc(t("availS"))}</p></div></div><div class="feats">${fe.map(featCard).join("")}</div></div></section>`:""}
+ ${V.list&&V.list.length?`<section class="band" style="padding-top:0"><div class="wrap"><div class="sh"><div><h2>${esc(t("vids"))}</h2><p>${esc(t("vidsS"))}</p></div><a class="more" href="#videos">${esc(t("vidAll"))}</a></div><div class="vts">${V.list.slice(0,4).map(vidTile).join("")}</div></div></section>`:""}
  <section class="band alt"><div class="wrap"><div class="sh"><div><h2>${esc(t("libT"))}</h2><p>${esc(t("libS"))}</p></div><a class="more" href="#library">${esc(t("explore"))}</a></div>${secGrid()}</div></section>
+ ${J.band()}
  <section class="band radio"><div class="wrap rw"><div><h2>${esc(t("radioT"))}</h2><p>${esc(t("radioD"))}</p><div class="acts"><a class="btn gold" href="${esc(safeUrl(c.radio)||RADIO)}" target="_blank" rel="noopener">${ic("play")} ${esc(t("listenNow"))}</a>${apps.map(([n,u])=>`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join("")}</div></div>${radioSvg}</div></section>
  <section class="band"><div class="wrap two"><div><h2>${esc(t("about"))}</h2><p>${esc(L(c.about)||t("aboutP"))}</p></div><div><h2>${esc(t("goals"))}</h2><ul class="goals">${["g1","g2","g3","g4"].map(k=>`<li>${esc(t(k))}</li>`).join("")}</ul></div></div></section>`}
 const radioSvg=`<svg class="rad" viewBox="-6 -4 212 138" aria-hidden="true"><path d="M60 30L150 6" stroke="#D4AF37" stroke-width="4" stroke-linecap="round"/><circle cx="150" cy="6" r="5" fill="#D4AF37"/><rect x="18" y="30" width="164" height="100" rx="16" fill="#2f231c" stroke="#D4AF37" stroke-width="4"/><rect x="30" y="42" width="140" height="22" rx="5" fill="#fbf5e8"/><path d="M40 53h120" stroke="#A4876B" stroke-width="1.5" stroke-dasharray="2 6"/><rect x="104" y="45" width="3" height="16" fill="#990000"/><circle cx="68" cy="98" r="24" fill="#1d1510" stroke="#D4AF37" stroke-width="3"/><path d="M52 90h32M49 98h38M52 106h32" stroke="#D4AF37" stroke-opacity=".55" stroke-width="2"/><circle cx="128" cy="92" r="11" fill="#D4AF37"/><circle cx="160" cy="92" r="11" fill="#D4AF37"/><path d="M128 84v6M160 84v6" stroke="#2f231c" stroke-width="2.5" stroke-linecap="round"/><rect x="116" y="110" width="56" height="10" rx="5" fill="#A4876B"/><g class="waves" fill="none" stroke="#D4AF37" stroke-width="3" stroke-linecap="round"><path d="M189 68q7 12 0 24M196 60q12 20 0 40M11 68q-7 12 0 24M4 60q-12 20 0 40"/></g></svg>`;
@@ -158,7 +192,8 @@ async function searchPdf(q){const P=R&&R.pdf;if(!P||!q)return;const out=[];for(l
 function vSearch(q){
  const nq=norm(q.trim());let res=[];
  if(nq){secs().forEach(s=>{const h=[...Object.values(s.name||{}),...Object.values(s.desc||{})].join(" ");if(norm(h).includes(nq))res.push({h:"#s-"+s.id,icon:s.icon,b:L(s.name),sm:t("section")})});
-  pubItems().filter(openable).forEach(i=>{const s=S.sections.find(x=>x.id===i.sectionId)||{};const h=[i.title,i.alt,i.author,i.level,i.part,i.unit,i.lesson,...Object.values(i.desc||{}),...(i.pages||[]).map(p=>p.h+" "+p.t)].join(" ");if(norm(h).includes(nq))res.push({h:itemHref(i).h,x:itemHref(i).x,icon:s.icon,b:i.title,ar:1,sm:[L(s.name),i.level,i.unit,i.lesson,t("t_"+i.type)].filter(Boolean).join(" › ")})})}
+  pubItems().filter(openable).forEach(i=>{const s=S.sections.find(x=>x.id===i.sectionId)||{};const h=[i.title,i.alt,i.author,i.level,i.part,i.unit,i.lesson,...Object.values(i.desc||{}),...(i.pages||[]).map(p=>p.h+" "+p.t)].join(" ");if(norm(h).includes(nq))res.push({h:itemHref(i).h,x:itemHref(i).x,icon:s.icon,b:i.title,ar:1,sm:[L(s.name),i.level,i.unit,i.lesson,t("t_"+i.type)].filter(Boolean).join(" › ")})});
+  (V.list||[]).forEach(v=>{if(norm([v.title,v.desc,v.level,v.teacher].join(" ")).includes(nq))res.push({h:"#v-"+v.id,icon:"video",b:v.title,ar:1,sm:[t("vids"),v.level,v.teacher].filter(Boolean).join(" › ")})})}
  return pageHead(t("search"),"",[["",t("search")]])+`<section class="pgb"><div class="wrap"><form class="hsearch" id="ss" role="search"><input id="sq" type="search" value="${esc(q)}" placeholder="${esc(t("sph"))}" aria-label="${esc(t("search"))}"><button class="btn sm">${ic("search")}</button></form>
  ${nq?`<h2 style="margin-bottom:14px">${esc(t("results"))} (${res.length})</h2>`:""}<div class="res">${res.map(r=>`<a class="ri" href="${esc(r.h)}"${r.x||""}><span class="badge">${ic(r.icon)}</span><div><b class="${r.ar?"ar":""}" style="text-align:start">${esc(r.b)}</b><small>${esc(r.sm)}</small></div></a>`).join("")}${nq&&!res.length?`<p class="muted">${esc(t("noRes"))}</p>`:""}</div></div></section>`}
 
@@ -174,11 +209,11 @@ function vAccount(){
 
 const TEXT={
 privacy:{
-ar:["نحترم خصوصية طلابنا. لا تطلب المنصة إنشاء حساب، ولا تجمع أسماءكم ولا أرقامكم.","تُحفظ لغتكم المفضلة ولون المنصة وكتبكم المفضلة وتقدّمكم ونتائج تمارينكم في متصفحكم على جهازكم فقط، ولا تُرسل إلينا. ويمكنكم حذفها في أي وقت بمسح بيانات الموقع من إعدادات المتصفح.","تُحمَّل خطوط المنصة من خدمة Google Fonts، وقد تُحمَّل أداة عرض ملفات PDF من خدمة cdnjs، فيصل إلى الخدمتين عنوان الإنترنت الخاص بجهازكم كما في أي موقع.","روابط الكتب الخارجية والراديو وواتساب تفتح مواقع أخرى لها سياساتها الخاصة."],
-en:["We respect our students' privacy. The platform does not ask you to create an account and does not collect your name or number.","Your language, platform colour, favourite books, progress and exercise results are saved only in your browser on your device and are not sent to us. You can delete them at any time by clearing this site's data in your browser settings.","Fonts are loaded from Google Fonts, and the PDF viewer may be loaded from cdnjs. As on any website, these services receive your device's IP address.","Links to external books, the radio and WhatsApp open other sites with their own policies."],
-ru:["Мы уважаем конфиденциальность наших студентов. Платформа не требует создания аккаунта и не собирает ваше имя или номер.","Язык, цвет платформы, избранные книги, прогресс и результаты упражнений хранятся только в браузере на вашем устройстве и не отправляются нам. Вы можете удалить их в любой момент, очистив данные сайта в настройках браузера.","Шрифты загружаются из Google Fonts, а средство просмотра PDF может загружаться из cdnjs. Как и на любом сайте, эти службы получают IP-адрес вашего устройства.","Ссылки на внешние книги, радио и WhatsApp открывают другие сайты со своими правилами."],
-fr:["Nous respectons la vie privée de nos étudiants. La plateforme ne demande pas de créer un compte et ne collecte ni votre nom ni votre numéro.","Votre langue, la couleur de la plateforme, vos livres favoris, votre progression et vos résultats sont enregistrés uniquement dans votre navigateur, sur votre appareil, et ne nous sont pas envoyés. Vous pouvez les supprimer à tout moment en effaçant les données du site dans les réglages du navigateur.","Les polices sont chargées depuis Google Fonts et le lecteur PDF peut être chargé depuis cdnjs. Comme sur tout site, ces services reçoivent l'adresse IP de votre appareil.","Les liens vers les livres externes, la radio et WhatsApp ouvrent d'autres sites qui ont leurs propres politiques."],
-uz:["Biz talabalarimizning maxfiyligini hurmat qilamiz. Platforma hisob ochishni talab qilmaydi, ismingiz yoki raqamingizni toʻplamaydi.","Til, platforma rangi, sevimli kitoblar, natijalar va mashq ballari faqat qurilmangizdagi brauzerda saqlanadi va bizga yuborilmaydi. Ularni istalgan vaqtda brauzer sozlamalarida sayt maʼlumotlarini tozalab oʻchirishingiz mumkin.","Shriftlar Google Fonts xizmatidan, PDF koʻrsatuvchi vosita esa cdnjs xizmatidan yuklanishi mumkin. Har qanday saytdagi kabi, bu xizmatlar qurilmangizning IP manzilini oladi.","Tashqi kitoblar, radio va WhatsApp havolalari oʻz siyosatiga ega boshqa saytlarni ochadi."]},
+ar:["نحترم خصوصية طلابنا. لا تطلب المنصة إنشاء حساب، ولا تجمع أسماءكم ولا أرقامكم إلا إذا أرسلتم طلب التحاق أو انضمام.","يحفظ المعهد ما ترسلونه في طلب الالتحاق أو الانضمام، ومنه الوثائق المرفقة كجواز السفر والتأشيرة، في خدمة Firebase التابعة لـ Google. لا يطّلع عليه إلا المشرف العام، ويُستعمل لدراسة الطلب والتواصل معكم فقط. ويمكنكم طلب حذفه في أي وقت من خلال «تواصل معنا».","تُحفظ لغتكم المفضلة ولون المنصة وكتبكم المفضلة وتقدّمكم ونتائج تمارينكم في متصفحكم على جهازكم فقط، ولا تُرسل إلينا. ويمكنكم حذفها في أي وقت بمسح بيانات الموقع من إعدادات المتصفح.","تُحمَّل خطوط المنصة من خدمة Google Fonts، وقد تُحمَّل أداة عرض ملفات PDF من خدمة cdnjs، فيصل إلى الخدمتين عنوان الإنترنت الخاص بجهازكم كما في أي موقع.","تُعرض الفيديوهات من يوتيوب وتُقرأ قائمتها من خدمة Firebase التابعة لـ Google، فيصل إلى الخدمتين عنوان الإنترنت الخاص بجهازكم. أما حسابات المعلمين، وهي الاسم والبريد وكلمة المرور، فتُحفظ لدى Firebase لتسجيل الدخول فقط.","روابط الكتب الخارجية والراديو وواتساب تفتح مواقع أخرى لها سياساتها الخاصة."],
+en:["We respect our students' privacy. The platform does not ask you to create an account and does not collect your name or number unless you send an application.","What you send in a student or teacher application, including attached documents such as a passport or visa, is kept in Google's Firebase. Only the general supervisor can see it, and it is used only to consider your application and contact you. You can ask us to delete it at any time through “Contact us”.","Your language, platform colour, favourite books, progress and exercise results are saved only in your browser on your device and are not sent to us. You can delete them at any time by clearing this site's data in your browser settings.","Fonts are loaded from Google Fonts, and the PDF viewer may be loaded from cdnjs. As on any website, these services receive your device's IP address.","Videos are shown from YouTube and their list is read from Google's Firebase, so both services receive your device's IP address. Teacher accounts (name, email and password) are kept in Firebase for signing in only.","Links to external books, the radio and WhatsApp open other sites with their own policies."],
+ru:["Мы уважаем конфиденциальность наших студентов. Платформа не требует создания аккаунта и не собирает ваше имя или номер, если вы не отправляете заявку.","Данные из заявки студента или преподавателя, включая приложенные документы (паспорт, виза), хранятся в службе Firebase компании Google. Их видит только главный куратор, и используются они только для рассмотрения заявки и связи с вами. Вы можете в любой момент попросить удалить их через раздел контактов.","Язык, цвет платформы, избранные книги, прогресс и результаты упражнений хранятся только в браузере на вашем устройстве и не отправляются нам. Вы можете удалить их в любой момент, очистив данные сайта в настройках браузера.","Шрифты загружаются из Google Fonts, а средство просмотра PDF может загружаться из cdnjs. Как и на любом сайте, эти службы получают IP-адрес вашего устройства.","Видео показываются с YouTube, а их список загружается из службы Firebase компании Google, поэтому обе службы получают IP-адрес вашего устройства. Учётные записи преподавателей (имя, почта и пароль) хранятся в Firebase только для входа.","Ссылки на внешние книги, радио и WhatsApp открывают другие сайты со своими правилами."],
+fr:["Nous respectons la vie privée de nos étudiants. La plateforme ne demande pas de créer un compte et ne collecte ni votre nom ni votre numéro, sauf si vous envoyez une candidature.","Les données de votre candidature, y compris les documents joints comme le passeport ou le visa, sont conservées dans Firebase, un service de Google. Seul le superviseur général peut les voir ; elles servent uniquement à étudier la candidature et à vous contacter. Vous pouvez demander leur suppression à tout moment via nos contacts.","Votre langue, la couleur de la plateforme, vos livres favoris, votre progression et vos résultats sont enregistrés uniquement dans votre navigateur, sur votre appareil, et ne nous sont pas envoyés. Vous pouvez les supprimer à tout moment en effaçant les données du site dans les réglages du navigateur.","Les polices sont chargées depuis Google Fonts et le lecteur PDF peut être chargé depuis cdnjs. Comme sur tout site, ces services reçoivent l'adresse IP de votre appareil.","Les vidéos proviennent de YouTube et leur liste est lue depuis Firebase, un service de Google ; ces deux services reçoivent l'adresse IP de votre appareil. Les comptes des enseignants (nom, e-mail et mot de passe) sont conservés dans Firebase uniquement pour la connexion.","Les liens vers les livres externes, la radio et WhatsApp ouvrent d'autres sites qui ont leurs propres politiques."],
+uz:["Biz talabalarimizning maxfiyligini hurmat qilamiz. Platforma hisob ochishni talab qilmaydi, ariza yubormasangiz, ismingiz yoki raqamingizni toʻplamaydi.","Arizada yuborgan maʼlumotlaringiz, jumladan pasport va viza kabi hujjatlar, Google’ning Firebase xizmatida saqlanadi. Ularni faqat bosh nazoratchi koʻradi; ular faqat arizani koʻrib chiqish va siz bilan bogʻlanish uchun ishlatiladi. Istalgan vaqtda aloqa boʻlimi orqali ularni oʻchirishni soʻrashingiz mumkin.","Til, platforma rangi, sevimli kitoblar, natijalar va mashq ballari faqat qurilmangizdagi brauzerda saqlanadi va bizga yuborilmaydi. Ularni istalgan vaqtda brauzer sozlamalarida sayt maʼlumotlarini tozalab oʻchirishingiz mumkin.","Shriftlar Google Fonts xizmatidan, PDF koʻrsatuvchi vosita esa cdnjs xizmatidan yuklanishi mumkin. Har qanday saytdagi kabi, bu xizmatlar qurilmangizning IP manzilini oladi.","Videolar YouTube’dan koʻrsatiladi, ularning roʻyxati esa Google’ning Firebase xizmatidan oʻqiladi, shuning uchun ikkala xizmat qurilmangizning IP manzilini oladi. Oʻqituvchilar hisoblari (ism, pochta va parol) Firebase’da faqat kirish uchun saqlanadi.","Tashqi kitoblar, radio va WhatsApp havolalari oʻz siyosatiga ega boshqa saytlarni ochadi."]},
 terms:{
 ar:["المحتوى التعليمي في المنصة مخصص للتعلّم الشخصي، ولا يجوز إعادة نشره دون إذن المعهد.","تبقى حقوق الكتب والمواد لأصحابها، وتُعرض الروابط الخارجية من مواقعها الأصلية.","رموز الدخول إلى الكتب المحمية شخصية، فلا تشاركوها مع غيركم."],
 en:["Learning content on the platform is for personal study and may not be republished without the institute's permission.","Rights to books and materials remain with their owners. External links are served from their original sites.","Access codes for protected books are personal. Please do not share them."],
@@ -280,19 +315,19 @@ function download(){const a=document.createElement("a");a.href=URL.createObjectU
 /* ---------- الإطار ---------- */
 function shell(){
  const h=document.documentElement,ar=S.lang==="ar";h.lang=S.lang;h.dir=ar?"rtl":"ltr";
- const hs=(location.hash||"#home").slice(1),cur=hs.split("-")[0],at=k=>cur===k||(k==="library"&&(cur==="s"||cur==="i"))?'aria-current="page"':"";
+ const hs=(location.hash||"#home").slice(1),cur=hs.split("-")[0],at=k=>cur===k||(k==="videos"&&cur==="v")||(k==="library"&&(cur==="s"||cur==="i"))?'aria-current="page"':"";
  const lab=(q,k)=>{$(q).setAttribute("aria-label",t(k));$(q).title=t(k)};
  $("#skip").textContent=t("skip");$("#bName").textContent=t("name");$("#bTag").textContent=t("tag");$("#lgN").textContent=LN[S.lang];$("#lgN").dataset.c=ar?"ع":S.lang.toUpperCase();
  lab("#back","back");lab("#thB","themeT");lab("#ctB","contact");lab("#acB","account");$("#lgB").setAttribute("aria-label",t("prefLang")+": "+LN[S.lang]);
  $("#back").hidden=hs==="home"||!hs;const pp=people();$("#ctB").hidden=!pp.length;
- const N=[["home","home","home"],["library","lib","lib"],["search","search","search"]];
- $("#nav").innerHTML=[...N,...(S.admin?[["admin","admin","gear"]]:[])].map(([r,k,i])=>`<a href="#${r}" ${at(r)}>${ic(i)}${esc(t(k))}</a>`).join("");
+ const N=[["home","home","home"],["library","lib","lib"],["search","search","search"]],NV=[...N.slice(0,2),["videos","vidsNav","video"],["join",J.text("nav"),"columns"],N[2]];
+ $("#nav").innerHTML=[...NV,...(S.admin?[["admin","admin","gear"]]:[])].map(([r,k,i])=>`<a href="#${r}" ${at(r)}>${ic(i)}${esc(t(k))}</a>`).join("");
  $("#mnav").innerHTML=N.map(([r,k,i])=>`<a href="#${r}" ${at(r)}>${ic(i)}${esc(t(k))}</a>`).join("")+`<a href="#account" ${at("account")}>${ic("user")}${esc(t("account"))}</a>`+(S.admin?`<a href="#admin" ${at("admin")}>${ic("gear")}${esc(t("admin"))}</a>`:pp.length?`<button type="button" data-pop="contact" aria-haspopup="true" aria-expanded="false">${ic("phone","ico fill")}${esc(t("contact"))}</button>`:"");
  ticker();
  $("#foot").innerHTML=`<div class="wrap"><div class="fg"><div><img class="fl" src="logo-sm.webp" alt="" width="240" height="195"><h2>${esc(t("name"))}</h2><p>${esc(t("fdesc"))}</p><p style="margin-top:8px">${esc(t("city"))}</p></div>
- <div><h2>${esc(t("lib"))}</h2><ul>${secs().map(s=>`<li><a href="#s-${esc(s.id)}">${esc(L(s.name))}</a></li>`).join("")}</ul></div>${links().length?`
+ <div><h2>${esc(t("lib"))}</h2><ul>${secs().map(s=>`<li><a href="#s-${esc(s.id)}">${esc(L(s.name))}</a></li>`).join("")}<li><a href="#videos">${esc(t("vids"))}</a></li><li><a href="#join">${esc(J.text("sT"))}</a></li><li><a href="#teach">${esc(J.text("tT"))}</a></li></ul></div>${links().length?`
  <div><h2>${esc(t("contact"))}</h2><ul>${links().map(([l,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join("")}</ul></div>`:""}</div>
- <div class="cp"><span>© ${new Date().getFullYear()} ${esc(t("name"))} — ${esc(t("rights"))}</span><span><a href="#privacy">${esc(t("privacy"))}</a><a href="#terms">${esc(t("terms"))}</a></span></div></div>`;
+ <div class="cp"><span>© ${new Date().getFullYear()} ${esc(t("name"))} — ${esc(t("rights"))}</span><span><a href="#privacy">${esc(t("privacy"))}</a><a href="#terms">${esc(t("terms"))}</a><a href="teacher.html">${esc(t("teach"))}</a></span></div></div>`;
 }
 function ticker(){const key=S.lang+JSON.stringify(liveNews());if(ticker.k===key)return;ticker.k=key;
  let arr=liveNews().map(n=>L(n.text));$("#tk").hidden=!arr.length;if(!arr.length)return;if(S.lang==="ar")arr.reverse();
@@ -303,11 +338,11 @@ function render(force){
  const hs=(location.hash||"#home").slice(1),[k,...r]=hs.split("-"),id=r.join("-"),same=S.view===hs,y=scrollY;
  if(same&&!force)return;if(R&&R.speaking)speechSynthesis.cancel();
  const first=!S.view;S.view=hs;shell();
- const html={home:vHome,library:vLibrary,s:()=>vSection(id),i:()=>vItem(id),search:()=>vSearch(S.q),account:vAccount,admin:()=>vAdmin(S.admTab),privacy:()=>vText(k),terms:()=>vText(k)}[k]||vNotFound;
+ const html={home:vHome,library:vLibrary,s:()=>vSection(id),i:()=>vItem(id),videos:vVideos,join:()=>J.view("student"),teach:()=>J.view("teacher"),v:()=>vVideo(id),search:()=>vSearch(S.q),account:vAccount,admin:()=>vAdmin(S.admTab),privacy:()=>vText(k),terms:()=>vText(k)}[k]||vNotFound;
  $("#app").innerHTML=(S.admin?`<div class="editbar"><div class="wrap"><span>${esc(t("editing"))}</span><span class="acts"><button class="btn sm" data-a="dl">${esc(t("dl"))}</button><button class="btn sm" data-a="exit">${esc(t("exit"))}</button></span></div></div>`:"")+html();
  document.querySelectorAll(".ar").forEach(e=>e.lang="ar");
  const h1=$("#app h1");document.title=(k==="home"||!h1?"":h1.textContent+" — ")+(k==="home"?t("heroT"):t("name"));
- R=null;if(k==="i"){const it=S.items.find(x=>x.id===id);if(it&&$("#rd"))startReader(it);else if(it&&$("#pv"))startPdf(it)}
+ R=null;if(k==="v")startVideo(id);if(k==="i"){const it=S.items.find(x=>x.id===id);if(it&&$("#rd"))startReader(it);else if(it&&$("#pv"))startPdf(it)}
  if(same)scrollTo(0,y);else{scrollTo(0,0);if(!first)$("#app").focus({preventScroll:true})}
  if(k==="search"&&!S.q)$("#sq").focus();
 }
@@ -327,6 +362,8 @@ function setLang(l){if(!LANGS.includes(l))return;S.lang=l;store.set("lang",l);cl
 const lastPage=()=>R.i.pages.length+((R.i.quiz||[]).length?1:0)-1;
 function goPage(n){if(n<0||n>lastPage())return;if(R.speaking){speechSynthesis.cancel();R.speaking=false}R.page=n;drawReader();const el=$("#rd");if(el.getBoundingClientRect().top<0)el.scrollIntoView({block:"start"})}
 const ACT={
+ vidPlay:b=>{$("#ytb").innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.y}?autoplay=1&rel=0&playsinline=1&hl=${S.lang}" title="${esc($("#app h1").textContent)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;$("#ytb iframe").focus()},
+ vidRetry:()=>{V.err=false;render(1);loadVids(1)},vidQuiz:b=>startVideo(b.dataset.i),
  close:closeModal,lang:b=>setLang(b.dataset.v),theme:b=>{applyTheme(b.dataset.v);store.set("theme",b.dataset.v);closePop();if($("#sws"))$("#sws").innerHTML=swatches()},
  filter:b=>{const d=b.dataset;S.secF[d.s]={...S.secF[d.s],[d.k]:d.v};render(1)},
  fav:b=>{const f=new Set(S.prefs.favs),id=b.dataset.i,on=!f.has(id);on?f.add(id):f.delete(id);S.prefs.favs=[...f];store.set("prefs",S.prefs);b.setAttribute("aria-pressed",on);b.querySelector("span").textContent=on?t("favR"):t("favA")},
@@ -362,6 +399,7 @@ document.addEventListener("submit",e=>{const f=e.target;
  if(f.id==="ss"){e.preventDefault();S.q=$("#sq").value;render(1)}
  if(f.id==="rf"){e.preventDefault();R.q=$("#rq").value.trim();R.found=R.q?R.i.pages.map((p,n)=>norm(p.h+" "+p.t).includes(norm(R.q))?n:-1).filter(n=>n>=0):[];drawReader()}
  if(f.id==="pf"){e.preventDefault();searchPdf($("#pq").value.trim())}
+ if(f.id==="vz"){e.preventDefault();checkVideo(f)}
  if(f.id==="qz"){e.preventDefault();R.score=R.i.quiz.filter((q,n)=>(R.ans||{})[n]===q.a).length;R.checked=true;drawReader();$("#say").textContent=`${t("score")}: ${R.score} / ${R.i.quiz.length}`}
  if(f.id==="setF"&&S.admin){e.preventDefault();const fd=new FormData(f),c={},g=k=>String(fd.get(k)||"").trim();
   c.contacts=[0,1,2,3,4].map(n=>({ar:g("ca"+n),lat:g("cl"+n),phone:g("cp"+n)})).filter(x=>x.ar||x.lat||x.phone);
@@ -373,7 +411,7 @@ document.addEventListener("keydown",e=>{
  if(e.target.id==="rgo"&&e.key==="Enter")return goPage(+e.target.value-1);
  if(e.target.id==="pgo"&&e.key==="Enter"){const n=+e.target.value;if(n>=1&&n<=R.pdf.doc.numPages){R.pdf.n=n;drawPdf()}return}
  if(!R.pdf&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&(e.key==="ArrowLeft"||e.key==="ArrowRight"))goPage(R.page+((e.key==="ArrowLeft")===(S.lang==="ar")?1:-1))});
-$("#back").addEventListener("click",()=>{const [k,...r]=location.hash.slice(1).split("-"),it=k==="i"&&find("items",r.join("-"));location.hash=it?"s-"+it.sectionId:k==="s"?"library":"home"});
+$("#back").addEventListener("click",()=>{const [k,...r]=location.hash.slice(1).split("-"),it=k==="i"&&find("items",r.join("-"));location.hash=k==="v"?"videos":it?"s-"+it.sectionId:k==="s"?"library":"home"});
 addEventListener("hashchange",()=>{closePop();closeModal();document.body.classList.remove("imm");render()});
 new ResizeObserver(()=>document.documentElement.style.setProperty("--hh",$(".top").offsetHeight+"px")).observe($(".top"));
 
@@ -402,6 +440,6 @@ const pf=store.get("prefs");if(pf&&Array.isArray(pf.favs))S.prefs={favs:pf.favs}
 if(new URLSearchParams(location.search).has("edit")){S.admin=true;const d=store.get("draft");if(d&&Array.isArray(d.items))Object.assign(S,d)}
 S.items.forEach(i=>{const p=store.get("p_"+i.id);if(p)S.prog[i.id]=p});
 applyTheme(store.get("theme")||"navy");
-render(1);
+loadVids();render(1);
 document.fonts&&document.fonts.ready.then(()=>{ticker.k="";ticker()});
 }
