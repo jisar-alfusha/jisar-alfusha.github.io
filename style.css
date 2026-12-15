@@ -11,6 +11,12 @@ html{scroll-padding-top:calc(var(--hh,72px) + 12px);-webkit-text-size-adjust:100
 html[dir=ltr]{--fb:"Noto Sans","IBM Plex Sans Arabic",system-ui,sans-serif;--fh:"Source Serif 4","Amiri",serif}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--fb);overflow-x:clip;display:flex;flex-direction:column;min-height:100vh}
 main{flex:1;outline:none}
+/* العلامة المائية: الشعار خلف المساحات البيضاء وصفحات القارئ */
+body::before,.pg::before{content:"";pointer-events:none;z-index:-1;background:url(watermark.webp) center/contain no-repeat;opacity:var(--wm,.07);filter:var(--wmf,none)}
+body::before{position:fixed;top:calc(50% + 36px);left:50%;width:min(600px,80vw);aspect-ratio:640/519;transform:translate(-50%,-50%)}
+.pg{isolation:isolate}.pg::before{position:absolute;inset:0;margin:auto;width:min(420px,72%);aspect-ratio:640/519;opacity:.045;filter:none}
+body:has(.pg)::before{display:none}.slots{background:var(--card)}
+@media(prefers-contrast:more),(forced-colors:active){body::before,.pg::before{display:none}}
 img{max-width:100%}
 h1,h2,h3,p,ul{margin:0}
 h1,h2,h3{color:var(--head);text-wrap:balance}

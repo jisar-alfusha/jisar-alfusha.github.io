@@ -433,7 +433,7 @@ const THEMES=[
  {id:"night",g:"dark",dark:1,n:{ar:"الليلي",en:"Midnight",ru:"Полночь",fr:"Minuit",uz:"Tun",tr:"Gece yarısı"},p:"#1E3A8A",pd:"#152B66",pdd:"#0A1F4D",bg:"#0B1120",surf:"#111A2E",card:"#17223B",ink:"#E5E7EB",soft:"#A3AEC2",line:"#33415E"},
  {id:"onyx",g:"dark",dark:1,n:{ar:"الأسود الأنيق",en:"Onyx",ru:"Оникс",fr:"Onyx",uz:"Oniks",tr:"Oniks"},p:"#1F1F1F",pd:"#141414",pdd:"#0A0A0A",bg:"#121212",surf:"#1A1A1A",card:"#232323",ink:"#EDEDED",soft:"#A8A8A8",line:"#3A3A3A"}];
 function applyTheme(id){const th=THEMES.find(x=>x.id===id)||THEMES[0],r=document.documentElement;S.theme=th.id;
- const set={"--pri":th.p,"--pri-d":th.pd,"--pri-dd":th.pdd,"--bg":th.bg,"--alt":th.alt||th.surf,"--card":th.card,"--ink":th.ink,"--soft":th.soft,"--line":th.line,"--head":th.dark?"#e8c66a":th.p};
+ const set={"--pri":th.p,"--pri-d":th.pd,"--pri-dd":th.pdd,"--bg":th.bg,"--alt":th.alt||th.surf,"--card":th.card,"--ink":th.ink,"--soft":th.soft,"--line":th.line,"--head":th.dark?"#e8c66a":th.p,"--wm":th.dark?".05":".07","--wmf":th.dark?"brightness(0) invert(1)":"none"};
  for(const k in set)r.style.setProperty(k,set[k]);r.style.colorScheme=th.dark?"dark":"light";$("meta[name=theme-color]").content=th.p}
 
 /* ---------- البدء ---------- */
