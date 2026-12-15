@@ -9,11 +9,15 @@ const MSG={"auth/invalid-credential":"البريد أو كلمة المرور غ
 const errText=e=>MSG[e&&e.code]||MSG[e&&e.message]||"لم تكتمل العملية. حاول مجددًا.";
 const date=t=>{const d=t&&t.toDate?t.toDate():typeof t==="number"?new Date(t):null;return d?d.toLocaleDateString("ar-u-nu-latn",{day:"numeric",month:"long",year:"numeric"}):"الآن"};
 const ms=t=>t&&t.toMillis?t.toMillis():Infinity;
-const thumb=y=>`https://i.ytimg.com/vi/${esc(y)}/mqdefault.jpg`;
+// الفيديو: رمز يوتيوب (11 حرفًا)، أو gd:رمز الملف في جوجل درايف
+const gd=y=>{const m=/^gd:([\w-]{20,80})(?::([\w-]{5,60}))?$/.exec(y||"");return m&&{id:m[1],key:m[2]||"",q:m[2]?"?resourcekey="+m[2]:""}};
+const thumb=y=>{const g=gd(y);return g?`https://lh3.googleusercontent.com/d/${g.id}=w640`:`https://i.ytimg.com/vi/${esc(y)}/mqdefault.jpg`};
+const vidLink=y=>{const g=gd(y);return g?`https://drive.google.com/file/d/${g.id}/view${g.q}`:y?"https://youtu.be/"+esc(y):""};
 const quizOf=v=>{try{return v.quiz?JSON.parse(v.quiz):[]}catch(e){return[]}};
 function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.append(d);$("#say").textContent=m;setTimeout(()=>d.remove(),3200)}
-export function ytId(u){u=String(u||"").trim();if(/^[\w-]{11}$/.test(u))return u;let x;try{x=new URL(/^https?:/i.test(u)?u:"https://"+u)}catch(e){return""}
+function vidId(u){u=String(u||"").trim();if(/^[\w-]{11}$/.test(u))return u;let x;try{x=new URL(/^https?:/i.test(u)?u:"https://"+u)}catch(e){return""}
  const h=x.hostname.replace(/^(www|m|music)\./,""),p=x.pathname.split("/");let id="";
+ if(h==="drive.google.com"||h==="drive.usercontent.google.com"){const i=p.indexOf("d"),k=x.searchParams.get("resourcekey")||"";id=p.includes("folders")?"":p[1]==="file"&&i>0?p[i+1]:x.searchParams.get("id");const y="gd:"+(id||"")+(/^[\w-]{5,60}$/.test(k)?":"+k:"");return gd(y)?y:""}
  if(h==="youtu.be")id=p[1];else if(h==="youtube.com"||h==="youtube-nocookie.com")id=p[1]==="watch"?x.searchParams.get("v"):["embed","shorts","live","v"].includes(p[1])?p[2]:"";
  return /^[\w-]{11}$/.test(id||"")?id:""}
 
@@ -86,13 +90,18 @@ function confirmBox(h,p,l,fn,input=""){modal(`<h2>${h}</h2><p>${p}</p>${input}<p
  $("#yes").onclick=e=>busy(e.target,async()=>{await fn();closeModal()})}
 async function busy(b,fn){const box=b.closest("form,.md,.panel")||document,er=box.querySelector(".ferr");if(er)er.textContent="";b.disabled=true;
  try{await fn()}catch(e){const m=errText(e);if(er)er.textContent=m;else toast(m)}finally{b.disabled=false}}
-const player=y=>`<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${esc(y)}?rel=0&playsinline=1" title="معاينة الفيديو" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+const player=y=>`<div class="yt"><iframe src="${gd(y)?`https://drive.google.com/file/d/${gd(y).id}/preview${gd(y).q}`:`https://www.youtube-nocookie.com/embed/${esc(y)}?rel=0&playsinline=1`}" title="معاينة الفيديو" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+// صورة الملف لا تُفتح إلا إذا كان مشاركًا مع الجميع، فنعرف بها هل يراه الطلاب
+function checkOpen(el,y){const g=gd(y);if(!el||!g||g.key)return;const i=new Image(),say=(c,m)=>{if(el.isConnected&&el.dataset.y===y)el.innerHTML=`<p class="${c}">${m}</p>`};el.dataset.y=y;
+ i.onload=()=>say("hint","الفيديو مفتوح، ويستطيع الطلاب مشاهدته.");
+ i.onerror=()=>say("notice","قد لا يفتح هذا الفيديو للطلاب. في جوجل درايف اضغط «مشاركة»، ثم اختر «أي شخص لديه الرابط». وإن رفعته قبل قليل، فانتظر حتى تنتهي معالجته.");
+ i.referrerPolicy="no-referrer";i.src=thumb(y)}
 const optRow=(n,m,o,a)=>`<div class="or"><input type="radio" name="a${n}" value="${m}" ${a===m?"checked":""} aria-label="الإجابة الصحيحة"><input type="text" name="o" maxlength="200" value="${esc(o)}" placeholder="الإجابة ${m+1}${m>1?" (اختيارية)":""}" aria-label="الإجابة ${m+1}"></div>`;
 let qc=0;
 const qBox=q=>{const n=qc++;q=q||{q:"",o:[],a:0};return `<fieldset class="qb"><legend>سؤال</legend><input type="text" name="q" maxlength="300" value="${esc(q.q)}" placeholder="نص السؤال" aria-label="نص السؤال">${[0,1,2,3].map(m=>optRow(n,m,q.o[m]||"",q.a)).join("")}<button type="button" class="lk2" data-a="qDel">حذف السؤال</button></fieldset>`};
 function videoForm(v){const ed=!!(v&&v.id),levels=[...new Set(S.index.map(x=>x.level).filter(Boolean))];v=v||{};
  modal(`<h2>${ed?"تعديل الفيديو":"إضافة فيديو"}</h2><form class="fm" id="vidF" data-i="${esc(v.id||"")}">
- <label class="f">رابط الفيديو في يوتيوب<input name="url" required dir="ltr" inputmode="url" value="${v.yt?"https://youtu.be/"+esc(v.yt):""}" placeholder="https://youtu.be/…"><span class="hint">ارفع الفيديو إلى يوتيوب، واختر «غير مدرج» إن أردت ألا يظهر في بحث يوتيوب. لا تختر «خاص»، فلن يفتح للطلاب.</span></label>
+ <label class="f">رابط الفيديو من يوتيوب أو جوجل درايف<input name="url" required dir="ltr" inputmode="url" value="${vidLink(v.yt)}" placeholder="https://…"><span class="hint">في يوتيوب: اختر «غير مدرج» أو «عام»، ولا تختر «خاص». في جوجل درايف: اضغط «مشاركة»، ثم اختر «أي شخص لديه الرابط».</span></label>
  <div class="f" id="pre"></div>
  <label>عنوان الدرس<input name="title" required minlength="2" maxlength="150" value="${esc(v.title)}"></label>
  <label>المستوى أو الكتاب<input name="level" maxlength="60" list="lvls" value="${esc(v.level)}"><datalist id="lvls">${levels.map(l=>`<option value="${esc(l)}">`).join("")}</datalist></label>
@@ -100,16 +109,17 @@ function videoForm(v){const ed=!!(v&&v.id),levels=[...new Set(S.index.map(x=>x.l
  <div class="f"><h3>أسئلة بعد الفيديو (اختيارية)</h3><p class="hint">اكتب السؤال وإجاباته، وحدّد الدائرة بجانب الإجابة الصحيحة.</p><div id="qs">${quizOf(v).map(qBox).join("")}</div><button type="button" class="btn line sm" data-a="qAdd">إضافة سؤال</button></div>
  <label class="ck f"><input type="checkbox" name="ok" required> من يظهر في الفيديو من الطلاب، أو وليّ أمر من كان منهم قاصرًا، موافق على نشره.</label>
  <p class="ferr f" role="alert"></p><div class="acts f"><button class="btn">${S.admin?"نشر":"إرسال للموافقة"}</button><button type="button" class="btn line" data-a="close">إلغاء</button></div></form>`);preview()}
-function preview(){const i=$("#vidF [name=url]"),id=ytId(i.value);const p=$("#pre");if(p.dataset.y===id)return;p.dataset.y=id;p.innerHTML=id?player(id):i.value.trim()?`<p class="ferr">هذا ليس رابط فيديو في يوتيوب.</p>`:""}
+function preview(){const i=$("#vidF [name=url]"),id=vidId(i.value);const p=$("#pre"),k=id||(/\/folders\//.test(i.value)?"f":i.value.trim()?"x":"");if(p.dataset.y===k)return;p.dataset.y=k;p.innerHTML=id?player(id)+`<div class="gc" role="status"></div>`:k?`<p class="ferr">${k==="f"?"هذا رابط مجلد. افتح الفيديو نفسه في جوجل درايف وانسخ رابطه.":"هذا ليس رابط فيديو من يوتيوب أو جوجل درايف."}</p>`:"";checkOpen(p.querySelector(".gc"),id)}
 function readQuiz(){const out=[];for(const [k,f] of $$("#qs fieldset").entries()){const q=f.querySelector("[name=q]").value.trim(),os=[...f.querySelectorAll("[name=o]")].map(x=>x.value.trim()),c=f.querySelector("[type=radio]:checked"),a=c?+c.value:-1;
   if(!q&&!os.some(Boolean))continue;
   if(!q)return{err:`اكتب نص السؤال ${k+1}.`};if(os.filter(Boolean).length<2)return{err:`أضف إجابتين على الأقل للسؤال ${k+1}.`};if(a<0||!os[a])return{err:`حدّد الإجابة الصحيحة للسؤال ${k+1}.`};
   out.push({q,o:os.filter(Boolean),a:os.slice(0,a).filter(Boolean).length})}
  const s=out.length?JSON.stringify(out):"";return s.length>12000?{err:"الأسئلة طويلة جدًا. اختصرها أو قلّل عددها."}:{quiz:s}}
 function review(r){const q=quizOf(r),old=r.videoId&&S.index.find(v=>v.id===r.videoId);
- modal(`<h2>طلب ${KIND[r.kind]}</h2>${player(r.yt)}<div><h3>${esc(r.title)}</h3><p class="muted">${[r.level,r.name,date(r.ts)].filter(Boolean).map(esc).join(" · ")}</p>${r.desc?`<p>${esc(r.desc)}</p>`:""}</div>${r.kind==="edit"&&old?`<p class="notice">المنشور الآن: ${esc(old.title)}${old.yt!==r.yt?" — وتغيّر الفيديو نفسه":""}</p>`:""}
- ${r.kind==="delete"?`<p class="notice">بعد الموافقة يختفي هذا الفيديو وأسئلته من المنصة، ويبقى في يوتيوب.</p>`:q.length?`<ol class="qv">${q.map(x=>`<li>${esc(x.q)}<ul>${x.o.map((o,m)=>`<li>${m===x.a?`<b>${esc(o)} ✓</b>`:esc(o)}</li>`).join("")}</ul></li>`).join("")}</ol>`:""}
+ modal(`<h2>طلب ${KIND[r.kind]}</h2>${player(r.yt)}<div class="gc" role="status"></div><div><h3>${esc(r.title)}</h3><p class="muted">${[r.level,r.name,date(r.ts)].filter(Boolean).map(esc).join(" · ")}</p>${r.desc?`<p>${esc(r.desc)}</p>`:""}</div>${r.kind==="edit"&&old?`<p class="notice">المنشور الآن: ${esc(old.title)}${old.yt!==r.yt?" — وتغيّر الفيديو نفسه":""}</p>`:""}
+ ${r.kind==="delete"?`<p class="notice">بعد الموافقة يختفي هذا الفيديو وأسئلته من المنصة، ويبقى ملفه الأصلي في مكانه.</p>`:q.length?`<ol class="qv">${q.map(x=>`<li>${esc(x.q)}<ul>${x.o.map((o,m)=>`<li>${m===x.a?`<b>${esc(o)} ✓</b>`:esc(o)}</li>`).join("")}</ul></li>`).join("")}</ol>`:""}
  <p class="ferr" role="alert"></p><div class="acts"><button class="btn" id="yes">${r.kind==="delete"?"الموافقة على الحذف":"موافقة ونشر"}</button><button class="btn line" data-a="reject" data-i="${esc(r.id)}">رفض</button><button class="btn line" data-a="close">إغلاق</button></div>`);
+ checkOpen($(".md .gc"),r.yt);
  $("#yes").onclick=e=>busy(e.target,async()=>{await fb.approve(r.id);closeModal();toast(r.kind==="delete"?"حُذف الفيديو من المنصة":"نُشر للطلاب")})}
 
 /* ---------- الأحداث ---------- */
@@ -122,7 +132,7 @@ const ACT={
  withdraw:b=>confirmBox("سحب الطلب","لن يصل هذا الطلب إلى المشرف العام.","سحب الطلب",()=>fb.withdraw(b.dataset.i)),
  review:b=>review(find("pending",b.dataset.i)),
  reject:b=>{const r=find("pending",b.dataset.i);if(r)confirmBox("رفض الطلب",`«${esc(r.title)}» من ${esc(r.name)}`,"رفض",()=>fb.reject(r.id,$("#why").value.trim()),`<label class="fm one">سبب الرفض، ويراه المعلم (اختياري)<input id="why" class="sel" maxlength="300"></label>`)},
- del:b=>{const v=find("index",b.dataset.i);confirmBox("حذف الفيديو",`يختفي «${esc(v.title)}» وأسئلته من المنصة الآن، ويبقى في يوتيوب.`,"حذف",()=>fb.publish("delete",v.id,v))},
+ del:b=>{const v=find("index",b.dataset.i);confirmBox("حذف الفيديو",`يختفي «${esc(v.title)}» وأسئلته من المنصة الآن، ويبقى ملفه الأصلي في مكانه.`,"حذف",()=>fb.publish("delete",v.id,v))},
  app:b=>{const a=find("apps",b.dataset.i);if(a)appModal(a)},
  file:b=>busy(b,async()=>{const a=find("apps",b.dataset.i),f=filesOf(a)[+b.dataset.n],parts=await fb.getFile(a.id,f),l=document.createElement("a");l.href=URL.createObjectURL(new Blob(parts,{type:f.type}));l.download=`${DOC[f.d]||"ملف"} - ${a.name}`.replace(/[\\/:*?"<>|]/g,"")+"."+EXT[f.type];l.click();setTimeout(()=>URL.revokeObjectURL(l.href),9000)}),
  mark:b=>busy(b,async()=>{const a=find("apps",b.dataset.i);await fb.markApp(a.id,a.status==="new"?"done":"new");closeModal()}),
@@ -131,6 +141,7 @@ const ACT={
  block:b=>{const u=find("users",b.dataset.i);confirmBox("إيقاف الحساب",`لن يستطيع ${esc(u.name)} إرسال طلبات جديدة. تبقى فيديوهاته المنشورة.`,"إيقاف",()=>fb.setStatus(u.id,"blocked"))},
  dropUser:b=>{const u=find("users",b.dataset.i);confirmBox("رفض الحساب",`يُحذف طلب ${esc(u.name)}، ويستطيع إرساله مجددًا.`,"رفض",()=>fb.removeUser(u.id))}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&ACT[b.dataset.a])ACT[b.dataset.a](b)});
+document.addEventListener("error",e=>{const i=e.target;if(i.tagName==="IMG"&&i.src.includes("lh3.googleusercontent.com")){i.src="logo-sm.webp";i.style.objectFit="contain"}},true);
 document.addEventListener("input",e=>{if(e.target.name==="url")preview()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#vidF"))closeModal()});
 document.addEventListener("submit",e=>{e.preventDefault();const f=e.target,g=k=>String(new FormData(f).get(k)||"").trim(),b=f.querySelector("button:not([type=button])");
@@ -139,8 +150,8 @@ document.addEventListener("submit",e=>{e.preventDefault();const f=e.target,g=k=>
   if(f.id==="registerF"){S.reg=true;try{await fb.register(g("name"),g("email"),f.pass.value)}finally{S.reg=false;if(fb.me())start(fb.me())}}
   if(f.id==="resetF"){try{await fb.resetPassword(g("email"))}catch(x){if(x.code!=="auth/user-not-found")throw x}toast("إن كان لهذا البريد حساب، فستصله رسالة الاستعادة");S.auth="login";draw()}
   if(f.id==="nameF")await fb.createProfile(g("name"));
-  if(f.id==="vidF"){const er=f.querySelector(".ferr.f"),yt=ytId(g("url")),q=readQuiz(),id=f.dataset.i;
-   if(!yt){er.textContent="ألصق رابط فيديو من يوتيوب.";return f.url.focus()}if(q.err){er.textContent=q.err;return}
+  if(f.id==="vidF"){const er=f.querySelector(".ferr.f"),yt=vidId(g("url")),q=readQuiz(),id=f.dataset.i;
+   if(!yt){er.textContent="ألصق رابط فيديو من يوتيوب أو جوجل درايف.";return f.url.focus()}if(q.err){er.textContent=q.err;return}
    const v={title:g("title"),yt,level:g("level"),desc:g("desc"),quiz:q.quiz};
    if(S.admin)await fb.publish(id?"edit":"add",id,{...v,teacher:"معهد جسر الفصحى"});else await fb.sendRequest(id?"edit":"add",id,v,S.prof.name);
    closeModal();toast(S.admin?"نُشر للطلاب":"أُرسل إلى المشرف العام");if(!S.admin){S.tab="req";draw()}}})});
