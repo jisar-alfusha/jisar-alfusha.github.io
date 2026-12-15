@@ -110,8 +110,7 @@ const status=()=>({
 const choice=(k,i,b)=>`<section class="panel mch"><span class="badge">${H.ic(i)}</span><h2>${e(x(k+"T"))}</h2><p>${e(x(k+"P"))}</p>${b}</section>`;
 function view(){return H.pageHead(x("title"),x("sub"),[["",x("title")]])+`<section class="pgb"><div class="wrap mem">${state==="guest"?choice("v","lib",`<a class="btn" href="#library">${e(x("vB"))}</a>`)+`<section class="panel mch"><span class="badge">${H.ic("user")}</span><h2>${e(x("mT"))}</h2><p>${e(x("mP"))}</p><hr>${formBox()}</section>`:`<section class="panel mch one">${state==="new"?formBox():status()}</section>`}</div></section>`}
 // لوحة صغيرة في صفحة «تعلّمي»
-const strip=()=>state==="guest"?`<section class="panel mst"><div><h2>${e(x("gst"))}</h2><p>${e(x("mP"))}</p></div><div class="acts"><a class="btn" href="#member">${e(x("mB"))}</a></div></section>`:state==="new"?`<section class="panel mst"><div><h2>${e(x("req"))}</h2><p>${e(x("reqS"))}</p></div><div class="acts"><a class="btn" href="#member">${e(x("req"))}</a>${outB()}</div></section>`:`<section class="panel mst1">${status()}</section>`;
-const band=()=>state!=="guest"?"":`<section class="band" style="padding-bottom:0"><div class="wrap"><div class="panel mst"><div><h2>${e(x("title"))}</h2><p>${e(x("sub"))}</p></div><div class="acts"><a class="btn line" href="#library">${e(x("vB"))}</a><a class="btn" href="#member">${e(x("mB"))}</a></div></div></div></section>`;
+const strip=()=>state==="guest"?"":state==="new"?`<section class="panel mst"><div><h2>${e(x("req"))}</h2><p>${e(x("reqS"))}</p></div><div class="acts"><a class="btn" href="#member">${e(x("req"))}</a>${outB()}</div></section>`:`<section class="panel mst1">${status()}</section>`;
 const lock=()=>state==="loading"?`<div class="panel empty"><p>${e(H.t("loading"))}</p></div>`:`<div class="panel empty"><span class="badge">${H.ic("lock")}</span><h2>${e(x("lockT"))}</h2><p>${e(x(state==="pending"?"pendP":state==="blocked"?"blkP":state==="offline"?"eNet":"lockP"))}</p>${state==="offline"?`<button class="btn" data-mem="retry">${e(H.t("vidRetry"))}</button>`:`<a class="btn" href="#member">${e(x("mB"))}</a>`}</div>`;
 async function video(id){await connect();return fb.getVideo(id)}
 
@@ -130,4 +129,4 @@ function init(h){H=h;if(H.store.get("mem")){state="loading";connect().catch(()=>
    if(m==="reg"){reg=true;try{await fb.register(g("name"),g("email"),f.pass.value);await fb.createMember(g("name"),g("nation"))}finally{reg=false;if(fb.me())on(fb.me())}mode="login"}
    if(m==="new")await fb.createMember(g("name"),g("nation"));
    keep={}}catch(z){err(z)}finally{b.disabled=false}})}
-return{init,view,strip,band,lock,can,video,dirty,text:x,visit:()=>{if(state==="guest")connect().catch(()=>{})},lang:()=>fb&&fb.setLang(H.lang()),active:()=>state==="active",yt:id=>yt[id],keepYt:(id,y)=>{yt[id]=y}}})();
+return{init,view,strip,lock,can,video,dirty,text:x,visit:()=>{if(state==="guest")connect().catch(()=>{})},lang:()=>fb&&fb.setLang(H.lang()),active:()=>state==="active",yt:id=>yt[id],keepYt:(id,y)=>{yt[id]=y}}})();

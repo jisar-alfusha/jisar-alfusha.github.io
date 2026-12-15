@@ -115,7 +115,7 @@ function vHome(){
  ${fe.length?`<section class="band"><div class="wrap"><div class="sh"><div><h2>${esc(t("avail"))}</h2><p>${esc(t("availS"))}</p></div></div><div class="feats">${fe.map(featCard).join("")}</div></div></section>`:""}
  ${V.list&&V.list.length?`<section class="band" style="padding-top:0"><div class="wrap"><div class="sh"><div><h2>${esc(t("vids"))}</h2><p>${esc(t("vidsS"))}</p></div><a class="more" href="#videos">${esc(t("vidAll"))}</a></div><div class="vts">${V.list.slice(0,4).map(vidTile).join("")}</div></div></section>`:""}
  <section class="band alt"><div class="wrap"><div class="sh"><div><h2>${esc(t("libT"))}</h2><p>${esc(t("libS"))}</p></div><a class="more" href="#library">${esc(t("explore"))}</a></div>${secGrid()}</div></section>
- ${MEM.band()}${J.band()}
+ ${J.band()}
  <section class="band radio"><div class="wrap rw"><div><h2>${esc(t("radioT"))}</h2><p>${esc(t("radioD"))}</p><div class="acts"><a class="btn gold" href="${esc(safeUrl(c.radio)||RADIO)}" target="_blank" rel="noopener">${ic("play")} ${esc(t("listenNow"))}</a>${apps.map(([n,u])=>`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join("")}</div></div>${radioSvg}</div></section>
  <section class="band"><div class="wrap two"><div><h2>${esc(t("about"))}</h2><p>${esc(L(c.about)||t("aboutP"))}</p></div><div><h2>${esc(t("goals"))}</h2><ul class="goals">${["g1","g2","g3","g4"].map(k=>`<li>${esc(t(k))}</li>`).join("")}</ul></div></div></section>`}
 const radioSvg=`<svg class="rad" viewBox="-6 -4 212 138" aria-hidden="true"><path d="M60 30L150 6" stroke="#D4AF37" stroke-width="4" stroke-linecap="round"/><circle cx="150" cy="6" r="5" fill="#D4AF37"/><rect x="18" y="30" width="164" height="100" rx="16" fill="#2f231c" stroke="#D4AF37" stroke-width="4"/><rect x="30" y="42" width="140" height="22" rx="5" fill="#fbf5e8"/><path d="M40 53h120" stroke="#A4876B" stroke-width="1.5" stroke-dasharray="2 6"/><rect x="104" y="45" width="3" height="16" fill="#990000"/><circle cx="68" cy="98" r="24" fill="#1d1510" stroke="#D4AF37" stroke-width="3"/><path d="M52 90h32M49 98h38M52 106h32" stroke="#D4AF37" stroke-opacity=".55" stroke-width="2"/><circle cx="128" cy="92" r="11" fill="#D4AF37"/><circle cx="160" cy="92" r="11" fill="#D4AF37"/><path d="M128 84v6M160 84v6" stroke="#2f231c" stroke-width="2.5" stroke-linecap="round"/><rect x="116" y="110" width="56" height="10" rx="5" fill="#A4876B"/><g class="waves" fill="none" stroke="#D4AF37" stroke-width="3" stroke-linecap="round"><path d="M189 68q7 12 0 24M196 60q12 20 0 40M11 68q-7 12 0 24M4 60q-12 20 0 40"/></g></svg>`;
@@ -335,10 +335,10 @@ function download(){const a=document.createElement("a");a.href=URL.createObjectU
 /* ---------- الإطار ---------- */
 function shell(){
  const h=document.documentElement,ar=S.lang==="ar";h.lang=S.lang;h.dir=ar?"rtl":"ltr";
- const hs=(location.hash||"#home").slice(1),cur=hs.split("-")[0],at=k=>cur===k||(k==="videos"&&cur==="v")||(k==="account"&&cur==="member")||(k==="library"&&(cur==="s"||cur==="i"))?'aria-current="page"':"";
+ const hs=(location.hash||"#home").slice(1),cur=hs.split("-")[0],at=k=>cur===k||(k==="videos"&&cur==="v")||(k==="library"&&(cur==="s"||cur==="i"))?'aria-current="page"':"";
  const lab=(q,k)=>{$(q).setAttribute("aria-label",t(k));$(q).title=t(k)};
  $("#skip").textContent=t("skip");$("#bName").textContent=t("name");$("#bTag").textContent=t("tag");$("#lgN").textContent=LN[S.lang];$("#lgN").dataset.c=ar?"ع":S.lang.toUpperCase();
- lab("#back","back");lab("#thB","themeT");lab("#ctB","contact");lab("#acB","account");$("#lgB").setAttribute("aria-label",t("prefLang")+": "+LN[S.lang]);
+ lab("#back","back");lab("#thB","themeT");lab("#ctB","contact");lab("#acB","account");const iB=$("#inB");iB.setAttribute("aria-label",iB.title=MEM.text("title"));cur==="member"?iB.setAttribute("aria-current","page"):iB.removeAttribute("aria-current");$("#lgB").setAttribute("aria-label",t("prefLang")+": "+LN[S.lang]);
  $("#back").hidden=hs==="home"||!hs;const pp=people();$("#ctB").hidden=!pp.length;
  const N=[["home","home","home"],["library","lib","lib"],["search","search","search"]],NV=[...N.slice(0,2),["videos","vidsNav","video"],["join",J.text("nav"),"columns"],N[2]];
  $("#nav").innerHTML=[...NV,...(S.admin?[["admin","admin","gear"]]:[])].map(([r,k,i])=>`<a href="#${r}" ${at(r)}>${ic(i)}${esc(t(k))}</a>`).join("");
@@ -347,7 +347,7 @@ function shell(){
  $("#foot").innerHTML=`<div class="wrap"><div class="fg"><div><img class="fl" src="logo-sm.webp" alt="" width="240" height="195"><h2>${esc(t("name"))}</h2><p>${esc(t("fdesc"))}</p><p style="margin-top:8px">${esc(t("city"))}</p>${social()}</div>
  <div><h2>${esc(t("lib"))}</h2><ul>${secs().map(s=>`<li><a href="#s-${esc(s.id)}">${esc(L(s.name))}</a></li>`).join("")}<li><a href="#videos">${esc(t("vids"))}</a></li><li><a href="#join">${esc(J.text("sT"))}</a></li><li><a href="#teach">${esc(J.text("tT"))}</a></li></ul></div>${links().length?`
  <div><h2>${esc(t("contact"))}</h2><ul>${links().map(([l,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join("")}</ul></div>`:""}</div>
- <div class="cp"><span>© ${new Date().getFullYear()} ${esc(t("name"))} — ${esc(t("rights"))}</span><span><a href="#member">${esc(MEM.text("title"))}</a><a href="#privacy">${esc(t("privacy"))}</a><a href="#terms">${esc(t("terms"))}</a><a href="teacher.html">${esc(t("teach"))}</a></span></div></div>`;
+ <div class="cp"><span>© ${new Date().getFullYear()} ${esc(t("name"))} — ${esc(t("rights"))}</span><span><a href="#privacy">${esc(t("privacy"))}</a><a href="#terms">${esc(t("terms"))}</a><a href="teacher.html">${esc(t("teach"))}</a></span></div></div>`;
 }
 function ticker(){const key=S.lang+JSON.stringify(liveNews());if(ticker.k===key)return;ticker.k=key;
  let arr=liveNews().map(n=>L(n.text));$("#tk").hidden=!arr.length;if(!arr.length)return;if(S.lang==="ar")arr.reverse();

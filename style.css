@@ -416,3 +416,7 @@ body.imm :is(.top,.tk,.mnav,.ph){display:none}
 .mlk{justify-content:space-between}.mst{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between}.mst>div:first-child{flex:1 1 320px}.mst p,.mst1 p{color:var(--soft);margin-top:4px}.mst1 .acts{margin-top:14px}
 .ytw{position:absolute;inset:0;display:grid;place-items:center;color:#fff;padding:20px;text-align:center;margin:0}
 .vt .tag{margin-inline-end:6px}
+#inB{color:var(--gold)}#inB[aria-current]{background:rgba(255,255,255,.14)}html[dir=rtl] #inB .ico{transform:scaleX(-1)}
+@media(max-width:400px){.tools .ib{padding:0 7px;min-width:40px}}
+.brand b{overflow-wrap:normal}
+@media(max-width:480px){.bar{gap:4px;padding-inline:10px}.brand{gap:8px;min-width:0}.brand img{height:38px}.brand b{font-size:16.5px}html[dir=ltr] .brand b{font-size:14px;line-height:1.2}.tools .ib,html[dir=ltr] .tools .ib{padding:0 5px;min-width:40px;gap:4px}.tools{padding-inline-start:0}}
