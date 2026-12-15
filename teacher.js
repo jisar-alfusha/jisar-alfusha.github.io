@@ -5,7 +5,7 @@ const S={user:null,admin:false,prof:undefined,index:[],mine:[],pending:[],users:
 let subs=[],run=0;
 const KIND={add:"إضافة",edit:"تعديل",delete:"حذف"},STAT={pending:"بانتظار الموافقة",approved:"تمت الموافقة",rejected:"مرفوض"};
 const USTAT={pending:"بانتظار الموافقة",active:"مفعّل",blocked:"موقوف"};
-const MSG={"auth/invalid-credential":"البريد أو كلمة المرور غير صحيحة.","auth/wrong-password":"البريد أو كلمة المرور غير صحيحة.","auth/user-not-found":"البريد أو كلمة المرور غير صحيحة.","auth/email-already-in-use":"لهذا البريد حساب سابق. سجّل الدخول، أو استعد كلمة المرور.","auth/invalid-email":"اكتب البريد الإلكتروني كاملًا، مثل name@gmail.com.","auth/weak-password":"اختر كلمة مرور أقوى، من 8 أحرف على الأقل.","auth/password-does-not-meet-requirements":"اختر كلمة مرور أقوى، من 8 أحرف على الأقل.","auth/too-many-requests":"محاولات كثيرة متتالية. انتظر دقائق ثم حاول مجددًا.","auth/network-request-failed":"تعذّر الاتصال. تحقق من الإنترنت ثم حاول مجددًا.","auth/user-disabled":"هذا الحساب موقوف. تواصل مع المشرف العام.","auth/invalid-action-code":"هذا الرابط قديم أو استُعمل من قبل. افتح أحدث رسالة وصلتك، أو اطلب رسالة جديدة.","auth/expired-action-code":"انتهت صلاحية هذا الرابط. اطلب رسالة جديدة.","permission-denied":"لا يملك حسابك صلاحية هذه العملية.","unavailable":"تعذّر الاتصال. تحقق من الإنترنت ثم حاول مجددًا.","gone":"عولج هذا الطلب أو سُحب من قبل.","novideo":"لم يعد هذا الفيديو موجودًا على المنصة.","nofile":"هذا الملف غير موجود أو ناقص.","full":"امتلأت قائمة الفيديوهات. احذف فيديوهات قديمة أولًا."};
+const MSG={"auth/invalid-credential":"البريد أو كلمة المرور غير صحيحة.","auth/wrong-password":"البريد أو كلمة المرور غير صحيحة.","auth/user-not-found":"البريد أو كلمة المرور غير صحيحة.","auth/email-already-in-use":"لهذا البريد حساب سابق. سجّل الدخول، أو استعد كلمة المرور.","auth/invalid-email":"اكتب البريد الإلكتروني كاملًا، مثل name@gmail.com.","auth/weak-password":"اختر كلمة مرور أقوى، من 8 أحرف على الأقل.","auth/password-does-not-meet-requirements":"اختر كلمة مرور أقوى، من 8 أحرف على الأقل.","auth/too-many-requests":"محاولات كثيرة متتالية. انتظر دقائق ثم حاول مجددًا.","auth/network-request-failed":"تعذّر الاتصال. تحقق من الإنترنت ثم حاول مجددًا.","auth/user-disabled":"هذا الحساب موقوف. تواصل مع المشرف العام.","permission-denied":"لا يملك حسابك صلاحية هذه العملية.","unavailable":"تعذّر الاتصال. تحقق من الإنترنت ثم حاول مجددًا.","gone":"عولج هذا الطلب أو سُحب من قبل.","novideo":"لم يعد هذا الفيديو موجودًا على المنصة.","nofile":"هذا الملف غير موجود أو ناقص.","full":"امتلأت قائمة الفيديوهات. احذف فيديوهات قديمة أولًا."};
 const errText=e=>MSG[e&&e.code]||MSG[e&&e.message]||"لم تكتمل العملية. حاول مجددًا.";
 const date=t=>{const d=t&&t.toDate?t.toDate():typeof t==="number"?new Date(t):null;return d?d.toLocaleDateString("ar-u-nu-latn",{day:"numeric",month:"long",year:"numeric"}):"الآن"};
 const ms=t=>t&&t.toMillis?t.toMillis():Infinity;
@@ -17,19 +17,12 @@ export function ytId(u){u=String(u||"").trim();if(/^[\w-]{11}$/.test(u))return u
  if(h==="youtu.be")id=p[1];else if(h==="youtube.com"||h==="youtube-nocookie.com")id=p[1]==="watch"?x.searchParams.get("v"):["embed","shorts","live","v"].includes(p[1])?p[2]:"";
  return /^[\w-]{11}$/.test(id||"")?id:""}
 
-/* ---------- روابط البريد: تأكيد البريد وتغيير كلمة المرور ---------- */
-const P=new URLSearchParams(location.search),LINK=P.get("oobCode")&&["verifyEmail","resetPassword"].includes(P.get("mode"))?{mode:P.get("mode"),code:P.get("oobCode")}:null;
-if(LINK)history.replaceState(null,"",location.pathname);
-const vLink=()=>LINK.mode==="verifyEmail"?card("تأكيد البريد",`<p>اضغط الزر لتأكيد بريدك وإكمال فتح حسابك.</p><p class="ferr" role="alert"></p><button class="btn" data-a="doVerify">تأكيد بريدي</button><div class="acts tl"><button class="lk2" data-a="endLink">متابعة إلى الدخول</button></div>`)
- :card("كلمة مرور جديدة",`<form class="fm one" id="newpF">${field("كلمة المرور الجديدة",`name="pass" type="password" required minlength="8" dir="ltr" autocomplete="new-password"`,"8 أحرف على الأقل.")}<p class="ferr" role="alert"></p><button class="btn">حفظ</button></form><div class="acts tl"><button class="lk2" data-a="endLink">متابعة إلى الدخول</button></div>`);
-let linkOpen=!!LINK;
-async function endLink(){linkOpen=false;S.auth="login";let u=fb.me();if(u)try{u=await fb.refresh()}catch(e){}start(u)}
-
 /* ---------- الدخول ---------- */
 fb.onUser(start);
 async function start(u){
+ if(S.reg)return;
  const n=++run;subs.forEach(f=>f());subs=[];Object.assign(S,{user:u,admin:false,prof:undefined,index:[],mine:[],pending:[],users:[],apps:[],tab:"",err:""});closeModal();
- $("#out").hidden=!u;if(linkOpen){$("#app").innerHTML=vLink();return}if(!u||!u.emailVerified)return draw();
+ $("#out").hidden=!u;if(!u)return draw();
  $("#app").innerHTML=`<p class="muted">جارٍ التحميل…</p>`;
  const bad=e=>{if(n!==run||!fb.me())return;S.err=errText(e);draw()};
  const on=k=>v=>{if(n===run){S[k]=v;draw()}};
@@ -47,10 +40,9 @@ function vAuth(){const r=S.auth==="register",f=S.auth==="reset";
  return card(r?"حساب معلم جديد":f?"استعادة كلمة المرور":"دخول المعلمين",
  `<form class="fm one" id="${S.auth}F">${r?field("الاسم كما يظهر للطلاب",`name="name" required minlength="2" maxlength="80" autocomplete="name"`):""}
  ${field("البريد الإلكتروني",`name="email" type="email" required dir="ltr" autocomplete="username"`)}
- ${f?"":field("كلمة المرور",`name="pass" type="password" required minlength="${r?8:1}" dir="ltr" autocomplete="${r?"new-password":"current-password"}"`,r?"8 أحرف على الأقل.":"")}
+ ${f?"":field("كلمة المرور",`name="pass" type="password" required minlength="${r?8:1}" dir="ltr" autocomplete="${r?"new-password":"current-password"}"`,r?"8 أحرف على الأقل. لا تستعمل كلمة مرور بريدك.":"")}
  <p class="ferr" role="alert"></p><button class="btn">${r?"إنشاء الحساب":f?"إرسال رابط الاستعادة":"دخول"}</button></form>
  <div class="acts tl">${S.auth==="login"?`<button class="lk2" data-a="auth" data-v="register">إنشاء حساب معلم</button><button class="lk2" data-a="auth" data-v="reset">نسيت كلمة المرور</button>`:`<button class="lk2" data-a="auth" data-v="login">لدي حساب</button>`}</div>`)}
-const vVerify=()=>card("أكّد بريدك",`<p>أرسلنا رسالة إلى <b dir="ltr">${esc(S.user.email)}</b>. افتح الرابط الذي فيها، ثم عُد واضغط «أكّدت بريدي».</p><p class="notice">لم تصل؟ ابحث في مجلد الرسائل غير المرغوبة. وإن وصلتك أكثر من رسالة، فافتح الأحدث.</p><p class="ferr" role="alert" id="verr"></p><div class="acts"><button class="btn" data-a="verified">أكّدت بريدي</button><button class="btn line" data-a="resend">إرسال الرسالة مجددًا</button></div>`);
 const vWait=()=>card("حسابك بانتظار الموافقة",`<p>وصل طلبك إلى المشرف العام. تفتح لك هذه الصفحة تلقائيًا بعد الموافقة، ثم تستطيع إضافة الفيديوهات.</p>`);
 const vBlocked=()=>card("الحساب موقوف",`<p>لا يستطيع هذا الحساب إضافة الفيديوهات الآن. تواصل مع المشرف العام.</p>`);
 
@@ -80,9 +72,9 @@ function vAdmin(){S.tab=S.tab||"pending";const U=[...S.users].sort((a,b)=>(a.sta
  (S.tab==="pending"?(P.length?`<div class="vrs">${P.map(r=>row(r,`<span class="tag ${r.kind==="delete"?"red":"gold"}">طلب ${KIND[r.kind]}</span>${qTag(quizOf(r).length)}`,btn("review",r.id,"مراجعة","")+btn("reject",r.id,"رفض"))).join("")}</div>`:empty("لا توجد طلبات بانتظارك."))
  :S.tab==="student"||S.tab==="teacher"?vApps(S.tab)
  :S.tab==="videos"?(S.index.length?`<div class="vrs">${S.index.map(v=>row(v,qTag(v.qn),btn("edit",v.id,"تعديل")+btn("del",v.id,"حذف"))).join("")}</div>`:empty("لا توجد فيديوهات منشورة بعد."))
- :(U.length?`<div class="res">${U.map(u=>`<div class="ri ur"><div><b>${esc(u.name)}</b><small dir="ltr">${esc(u.email)}</small></div><span class="tag ${u.status==="pending"?"gold":u.status==="blocked"?"red":""}">${USTAT[u.status]||""}</span><div class="acts">${u.status==="active"?btn("block",u.id,"إيقاف"):btn("activate",u.id,"تفعيل","")}${u.status==="pending"?btn("dropUser",u.id,"رفض"):""}</div></div>`).join("")}</div>`:empty("لم يسجّل أي معلم بعد. أرسل إليهم رابط هذه الصفحة ليُنشئوا حساباتهم.")))}
+ :(U.length?`${nu?`<p class="notice" style="margin-bottom:14px">فعّل من تعرفه فقط. تأكد من المعلم بنفسك، عبر واتساب مثلًا، أنه هو من أنشأ الحساب.</p>`:""}<div class="res">${U.map(u=>`<div class="ri ur"><div><b>${esc(u.name)}</b><small dir="ltr">${esc(u.email)}</small></div><span class="tag ${u.status==="pending"?"gold":u.status==="blocked"?"red":""}">${USTAT[u.status]||""}</span><div class="acts">${u.status==="active"?btn("block",u.id,"إيقاف"):btn("activate",u.id,"تفعيل","")}${u.status==="pending"?btn("dropUser",u.id,"رفض"):""}</div></div>`).join("")}</div>`:empty("لم يسجّل أي معلم بعد. أرسل إليهم رابط هذه الصفحة ليُنشئوا حساباتهم.")))}
 function draw(){const u=S.user,y=scrollY;
- $("#app").innerHTML=S.err?card("تعذّر فتح اللوحة",`<p>${esc(S.err)}</p><button class="btn" data-a="reload">إعادة المحاولة</button>`):!u?vAuth():!u.emailVerified?vVerify():S.admin?vAdmin():S.prof===undefined?`<p class="muted">جارٍ التحميل…</p>`:S.prof===null?vName():S.prof.status==="active"?vTeacher():S.prof.status==="blocked"?vBlocked():vWait();
+ $("#app").innerHTML=S.err?card("تعذّر فتح اللوحة",`<p>${esc(S.err)}</p><button class="btn" data-a="reload">إعادة المحاولة</button>`):!u?vAuth():S.admin?vAdmin():S.prof===undefined?`<p class="muted">جارٍ التحميل…</p>`:S.prof===null?vName():S.prof.status==="active"?vTeacher():S.prof.status==="blocked"?vBlocked():vWait();
  scrollTo(0,y)}
 const vName=()=>card("اسم المعلم",`<form class="fm one" id="nameF">${field("الاسم كما يظهر للطلاب",`name="name" required minlength="2" maxlength="80"`)}<p class="ferr" role="alert"></p><button class="btn">إرسال طلب التفعيل</button></form>`);
 
@@ -123,11 +115,7 @@ function review(r){const q=quizOf(r),old=r.videoId&&S.index.find(v=>v.id===r.vid
 /* ---------- الأحداث ---------- */
 const find=(k,id)=>S[k].find(x=>x.id===id);
 const ACT={
- endLink,
- doVerify:b=>busy(b,async()=>{try{await fb.applyCode(LINK.code)}catch(e){const u=fb.me()&&await fb.refresh().catch(()=>null);if(!u||!u.emailVerified)throw e}toast("تأكد بريدك");await endLink()}),
  auth:b=>{S.auth=b.dataset.v;draw()},tab:b=>{S.tab=b.dataset.v;draw()},close:closeModal,logout:()=>fb.logout(),reload:()=>location.reload(),
- verified:b=>busy(b,async()=>{const u=await fb.refresh();if(u.emailVerified)start(u);else $("#verr").textContent="لم يصلنا التأكيد بعد. افتح الرابط الذي في الرسالة أولًا."}),
- resend:b=>busy(b,async()=>{await fb.sendVerify();toast("أُرسلت رسالة جديدة. افتح أحدث رسالة فقط")}),
  add:()=>videoForm(),edit:b=>busy(b,async()=>{const v=await fb.getVideo(b.dataset.i);if(!v)throw Error("novideo");videoForm(v)}),
  qAdd:()=>{if($$("#qs fieldset").length>=15)return toast("الحد الأعلى 15 سؤالًا");$("#qs").insertAdjacentHTML("beforeend",qBox());$("#qs fieldset:last-child [name=q]").focus()},qDel:b=>b.closest("fieldset").remove(),
  askDel:b=>{const v=find("index",b.dataset.i);confirmBox("طلب حذف الفيديو",`يبقى «${esc(v.title)}» ظاهرًا للطلاب حتى يوافق المشرف العام على حذفه.`,"إرسال الطلب",async()=>{await fb.sendRequest("delete",v.id,v,S.prof.name);toast("أُرسل الطلب")})},
@@ -148,9 +136,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#vidF"))closeMo
 document.addEventListener("submit",e=>{e.preventDefault();const f=e.target,g=k=>String(new FormData(f).get(k)||"").trim(),b=f.querySelector("button:not([type=button])");
  busy(b,async()=>{
   if(f.id==="loginF")await fb.login(g("email"),f.pass.value);
-  if(f.id==="registerF"){await fb.register(g("name"),g("email"),f.pass.value);draw()}
+  if(f.id==="registerF"){S.reg=true;try{await fb.register(g("name"),g("email"),f.pass.value)}finally{S.reg=false;if(fb.me())start(fb.me())}}
   if(f.id==="resetF"){try{await fb.resetPassword(g("email"))}catch(x){if(x.code!=="auth/user-not-found")throw x}toast("إن كان لهذا البريد حساب، فستصله رسالة الاستعادة");S.auth="login";draw()}
-  if(f.id==="newpF"){await fb.newPassword(LINK.code,f.pass.value);toast("حُفظت كلمة المرور. سجّل الدخول بها");await endLink()}
   if(f.id==="nameF")await fb.createProfile(g("name"));
   if(f.id==="vidF"){const er=f.querySelector(".ferr.f"),yt=ytId(g("url")),q=readQuiz(),id=f.dataset.i;
    if(!yt){er.textContent="ألصق رابط فيديو من يوتيوب.";return f.url.focus()}if(q.err){er.textContent=q.err;return}
