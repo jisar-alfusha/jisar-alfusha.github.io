@@ -362,7 +362,7 @@ details.lg summary{cursor:pointer;min-height:38px;display:flex;align-items:cente
 
 body.imm :is(.top,.tk,.mnav,.ph){display:none}
 
-@media(max-width:1330px){
+@media(min-width:1px){
  .nav a .ico,.brand small{display:none}.nav a{padding:0 11px}.nav,.tools{flex:none}.brand b{white-space:normal;line-height:1.25}.bar{gap:12px}.tools{padding-inline-start:8px}
  html[dir=ltr] .nav a{padding:0 8px;font-size:14.5px}html[dir=ltr] .brand b{font-size:17px;white-space:normal}.brand{flex:0 1 auto}
  html[dir=ltr] #lgN{font-size:0}html[dir=ltr] #lgN::before{content:attr(data-c);font-size:15px}
@@ -420,3 +420,13 @@ body.imm :is(.top,.tk,.mnav,.ph){display:none}
 @media(max-width:400px){.tools .ib{padding:0 7px;min-width:40px}}
 .brand b{overflow-wrap:normal}
 @media(max-width:480px){.bar{gap:4px;padding-inline:10px}.brand{gap:8px;min-width:0}.brand img{height:38px}.brand b{font-size:16.5px}html[dir=ltr] .brand b{font-size:14px;line-height:1.2}.tools .ib,html[dir=ltr] .tools .ib{padding:0 5px;min-width:40px;gap:4px}.tools{padding-inline-start:0}}
+/* شعارات التواصل */
+.so{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:48px;min-height:44px;text-decoration:none;color:inherit;font-size:11px;font-weight:500;line-height:1.2;white-space:nowrap;border-radius:9px}
+.bt{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:#000;flex:none}.bt svg{width:17px;height:17px;display:block}
+.bt.tiktok{box-shadow:0 0 0 1px rgba(255,255,255,.28)}.bt.instagram{background:radial-gradient(circle at 30% 107%,#fdf497 0,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)}
+.hs{display:flex;gap:2px;margin-inline-end:4px;flex:none;color:var(--on)}.hs:empty{display:none}.hs .so{min-width:52px}.hs .so:hover{background:rgba(255,255,255,.12)}
+.soc{gap:18px}.soc .so{font-size:13px;gap:6px;min-width:60px}.soc .bt{width:40px;height:40px;border-radius:11px}.soc .bt svg{width:26px;height:26px}
+@media(max-width:560px),(min-width:961px) and (max-width:1160px){.bar:has(.hs) .brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:560px){.hs .so{min-width:46px;font-size:10.5px}.hs{gap:0;margin:0}}
+@media(max-width:350px){.bar{gap:2px;padding-inline:6px}.tools .ib,html[dir=ltr] .tools .ib{padding:0 2px;min-width:36px}.hs .so{min-width:42px;font-size:10px}.brand img{height:34px;padding:3px 5px}.back{min-width:34px;padding:0 4px}}
+@media(min-width:961px) and (max-width:1060px){.bar{gap:8px}.brand{flex:none}.nav a,html[dir=ltr] .nav a{padding:0 5px}html[dir=ltr] .nav a{font-size:14px}}

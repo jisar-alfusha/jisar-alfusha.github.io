@@ -55,7 +55,10 @@ function featCard(i){const p=pct(i),ext=kindOf(i)==="external",s=S.sections.find
 const personRow=p=>`<div class="cp1"><b>${esc(p.name)}</b><a class="cc tel" href="tel:+${p.n}" aria-label="${esc(t("call")+" — "+p.name)}" title="${esc(t("call"))}">${ic("phone","ico fill")}</a><a class="cc wa" href="https://wa.me/${p.n}" target="_blank" rel="noopener" aria-label="${esc("WhatsApp — "+p.name)}" title="WhatsApp">${ic("wa","ico fill")}</a></div>`;
 function links(){const c=S.settings,o=[];if(c.email)o.push(["Email","mailto:"+c.email]);
  [["website","Website"],["youtube","YouTube"],["telegram","Telegram"],["x","X"],["facebook","Facebook"]].forEach(([k,l])=>{if(safeUrl(c[k]))o.push([l,c[k]])});return o}
-const social=()=>{const a=[["tiktok","TikTok"],["instagram","Instagram"]].filter(([k])=>safeUrl(S.settings[k]));return a.length?`<div class="soc">${a.map(([k,l])=>`<a class="cc" href="${esc(S.settings[k])}" target="_blank" rel="noopener" aria-label="${esc(l+" — "+t("name"))}" title="${l}">${ic(k)}</a>`).join("")}</div>`:""};
+/* شعارا تيك توك وإنستجرام بألوانهما، ومعهما الاسم: في الترويسة وأسفل المنصة وفي «تواصل معنا» */
+const SOC=[["tiktok","TikTok","تيك توك"],["instagram","Instagram","إنستجرام"]];
+const socials=()=>SOC.filter(([k])=>safeUrl(S.settings[k])).map(([k,l,ar])=>`<a class="so" href="${esc(S.settings[k])}" target="_blank" rel="noopener"><i class="bt ${k}"><svg aria-hidden="true"><use href="#c-${k}"/></svg></i><span>${S.lang==="ar"?ar:l}</span></a>`).join("");
+const social=()=>{const h=socials();return h?`<div class="soc">${h}</div>`:""};
 
 /* ---------- الفيديوهات التفاعلية: يضيفها المعلمون من teacher.html ---------- */
 const V={list:null,err:false,full:{}},FB=window.JISR_FB||{};
@@ -343,6 +346,7 @@ function shell(){
  const N=[["home","home","home"],["library","lib","lib"],["search","search","search"]],NV=[...N.slice(0,2),["videos","vidsNav","video"],["join",J.text("nav"),"columns"],N[2]];
  $("#nav").innerHTML=[...NV,...(S.admin?[["admin","admin","gear"]]:[])].map(([r,k,i])=>`<a href="#${r}" ${at(r)}>${ic(i)}${esc(t(k))}</a>`).join("");
  $("#mnav").innerHTML=N.map(([r,k,i])=>`<a href="#${r}" ${at(r)}>${ic(i)}${esc(t(k))}</a>`).join("")+`<a href="#account" ${at("account")}>${ic("user")}${esc(t("account"))}</a>`+(S.admin?`<a href="#admin" ${at("admin")}>${ic("gear")}${esc(t("admin"))}</a>`:pp.length?`<button type="button" data-pop="contact" aria-haspopup="true" aria-expanded="false">${ic("phone","ico fill")}${esc(t("contact"))}</button>`:"");
+ $("#hs").innerHTML=socials();
  ticker();
  $("#foot").innerHTML=`<div class="wrap"><div class="fg"><div><img class="fl" src="logo-sm.webp" alt="" width="240" height="195"><h2>${esc(t("name"))}</h2><p>${esc(t("fdesc"))}</p><p style="margin-top:8px">${esc(t("city"))}</p>${social()}</div>
  <div><h2>${esc(t("lib"))}</h2><ul>${secs().map(s=>`<li><a href="#s-${esc(s.id)}">${esc(L(s.name))}</a></li>`).join("")}<li><a href="#videos">${esc(t("vids"))}</a></li><li><a href="#join">${esc(J.text("sT"))}</a></li><li><a href="#teach">${esc(J.text("tT"))}</a></li></ul></div>${links().length?`
