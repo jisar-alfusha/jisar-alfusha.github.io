@@ -1,0 +1,407 @@
+/* منصة جسر الفصحى — التطبيق. المحتوى في content.js والنصوص في i18n.js */
+{
+const I=window.JISR_I18N,C=window.JISR_CONTENT;
+const LN={ar:"العربية",en:"English",ru:"Русский",fr:"Français",uz:"Oʻzbekcha"},LANGS=Object.keys(LN);
+const ICONS=["book","series","pen","quran","tree","columns","star","globe","lib"];
+const TYPES=["interactive","book","pdf","video","audio","image","link"];
+const RADIO="https://jisr-alfusha-radio.pages.dev/";
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem("jisr."+k))}catch(e){return null}},set(k,v){try{localStorage.setItem("jisr."+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem("jisr."+k)}catch(e){}}};
+
+const S={lang:"ar",...C,admin:false,prefs:{favs:[]},prog:{},secF:{},view:"",q:""};
+let R=null; // القارئ المفتوح حالياً
+const t=k=>(I[S.lang]&&I[S.lang][k])||I.en[k]||I.ar[k]||k;
+const L=o=>!o?"":typeof o==="string"?o:(o[S.lang]||o.en||o.ar||"");
+const ic=(n,c="ico")=>`<svg class="${c}" aria-hidden="true"><use href="#i-${document.getElementById("i-"+n)?n:"book"}"/></svg>`;
+const safeUrl=u=>typeof u==="string"&&(/^https:\/\//i.test(u)||(/^files\/[^\s"'<>:]+$/.test(u)&&!u.includes("..")))?u:"";
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const norm=s=>String(s||"").toLowerCase().replace(/[ً-ْٰـ]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");
+const fwd=()=>S.lang==="ar"?"←":"→";
+function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);$("#say").textContent=m;setTimeout(()=>d.remove(),2600)}
+
+/* ---------- المحتوى ---------- */
+const kindOf=i=>{if(i.type==="interactive")return"native";const u=safeUrl(i.url);if(!u)return"none";return u.startsWith("files/")?"internal":"external"};
+const openable=i=>kindOf(i)!=="none";
+const byOrder=(a,b)=>(a.order||0)-(b.order||0);
+const secs=()=>S.sections.filter(s=>S.admin||s.visible!==false).sort(byOrder);
+const itemsOf=id=>S.items.filter(i=>i.sectionId===id&&(S.admin||i.published!==false)).sort((a,b)=>byOrder(a,b)||String(a.title).localeCompare(String(b.title),"ar"));
+const pubItems=()=>S.items.filter(i=>S.admin||(i.published!==false&&(S.sections.find(s=>s.id===i.sectionId)||{}).visible!==false));
+const liveNews=()=>{const d=new Date(),td=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;return S.news.filter(n=>n.visible!==false&&(!n.until||n.until>=td)).sort(byOrder)};
+function pct(i){const p=S.prog[i.id];if(!p)return 0;if(p.done)return 100;return Math.min(99,Math.round(((p.page||0)+1)/Math.max(1,p.total||1)*100))}
+function people(){return (S.settings.contacts||[]).map(p=>({name:S.lang==="ar"?(p.ar||p.lat):(p.lat||p.ar),n:String(p.phone||"").replace(/\D/g,"").replace(/^00/,"")})).filter(p=>p.n.length>6)}
+
+/* ---------- قطع الواجهة ---------- */
+const crumbs=arr=>`<nav class="crumbs" aria-label="breadcrumb"><a href="#home">${esc(t("home"))}</a>${arr.map(([h,l])=>`<span aria-hidden="true">/</span>${h?`<a href="${esc(h)}">${esc(l)}</a>`:`<span aria-current="page">${esc(l)}</span>`}`).join("")}</nav>`;
+const pageHead=(title,sub,cr,extra="",cls="")=>`<header class="ph"><div class="wrap">${crumbs(cr)}<h1 class="${cls}">${esc(title)}</h1>${sub?`<p>${esc(sub)}</p>`:""}${extra}</div></header>`;
+const hiddenTag=x=>x?`<span class="tag">${esc(t("hidden"))}</span>`:"";
+function secCard(s){const all=itemsOf(s.id),im=safeUrl(s.image);
+ return `<a class="scard" href="#s-${esc(s.id)}">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:""}<span class="badge">${ic(s.icon)}</span><h3>${esc(L(s.name))}</h3><p>${esc(L(s.desc))}</p>${hiddenTag(s.visible===false)}<div class="ft"><span>${esc(t("availN"))}: ${all.filter(openable).length}</span><span>${esc(t("enter"))} ${fwd()}</span></div></a>`}
+const secRow=s=>`<a class="srow" href="#s-${esc(s.id)}">${ic(s.icon)}<h3>${esc(L(s.name))}</h3><p>${esc(L(s.desc))}</p>${hiddenTag(s.visible===false)}</a>`;
+function secGrid(){const a=secs(),on=a.filter(s=>itemsOf(s.id).some(openable)),off=a.filter(s=>!on.includes(s));
+ return `<div class="secs">${on.map(secCard).join("")}</div>${off.length?`<h3 class="sub">${esc(t("secSoon"))}</h3><div class="soon">${off.map(secRow).join("")}</div>`:""}`}
+const ARN=["","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+function cover(i){const c=safeUrl(i.cover),bn=+i.bookNo||0,lock=i.locked?`<span class="lk" title="${esc(t("lockT"))}">${ic("lock")}</span>`:"";
+ if(c)return `<div class="cov"><img src="${esc(c)}" alt="" loading="lazy">${lock}</div>`;
+ return `<div class="cov t${bn?(bn-1)%4:0}"><div class="cin"><img src="logo-sm.webp" alt="" width="240" height="195"><span class="cs ar">${esc(bn&&i.series?i.series:i.title)}</span>${bn?`<span class="cn">${ARN[bn]||bn}</span><span class="cb ar">${esc(i.part||i.level||"")}</span>`:`<span class="cb ar">${esc(i.lesson||i.unit||"")}</span>`}</div>${lock}</div>`}
+const itemHref=i=>kindOf(i)==="external"?{h:safeUrl(i.url),x:' target="_blank" rel="noopener noreferrer"'}:{h:"#i-"+i.id,x:""};
+const itemLink=i=>kindOf(i)==="external"?`href="${esc(safeUrl(i.url))}" target="_blank" rel="noopener noreferrer"`:`href="#i-${esc(i.id)}"`;
+function bookCard(i){const p=pct(i),on=openable(i),sub=[i.level,i.part,i.unit,i.lesson].filter(Boolean).join(" · "),tag=on||S.admin?"a":"div";
+ return `<${tag} class="bk${on?"":" off"}" ${tag==="a"?(on?itemLink(i):`href="#i-${esc(i.id)}"`):""}>${cover(i)}<b class="ar">${esc(i.title)}</b>${sub&&!i.bookNo?`<small class="ar">${esc(sub)}</small>`:""}${hiddenTag(i.published===false)}${i.sample?`<span class="tag gold">${esc(t("sample"))}</span>`:""}${on?"":`<span class="tag">${esc(t("bookSoon"))}</span>`}${on&&i.locked?`<span class="tag red">${ic("lock")} ${esc(t("lockT"))}</span>`:""}${p?`<div class="pbar" role="img" aria-label="${esc(t("prog"))} ${p}%"><i style="width:${p}%"></i></div>`:""}</${tag}>`}
+function featCard(i){const p=pct(i),ext=kindOf(i)==="external",s=S.sections.find(x=>x.id===i.sectionId);
+ return `<article class="feat"><a class="cvl" ${itemLink(i)} tabindex="-1" aria-hidden="true">${cover(i)}</a><div><span class="tag">${esc(L(s&&s.name))}</span><h3 class="ar">${esc(i.title)}</h3><p>${esc(i.locked?t("lockN"):L(i.desc))}</p>${p?`<div class="pbar" role="img" aria-label="${esc(t("prog"))} ${p}%"><i style="width:${p}%"></i></div>`:""}<a class="btn sm" ${itemLink(i)}>${ic(ext?"ext":"book")} ${esc(ext?t("openNew"):p&&p<100?t("cont"):t("read"))}</a></div></article>`}
+const personRow=p=>`<div class="cp1"><b>${esc(p.name)}</b><a class="cc tel" href="tel:+${p.n}" aria-label="${esc(t("call")+" — "+p.name)}" title="${esc(t("call"))}">${ic("phone","ico fill")}</a><a class="cc wa" href="https://wa.me/${p.n}" target="_blank" rel="noopener" aria-label="${esc("WhatsApp — "+p.name)}" title="WhatsApp">${ic("wa","ico fill")}</a></div>`;
+function links(){const c=S.settings,o=[];if(c.email)o.push(["Email","mailto:"+c.email]);
+ [["website","Website"],["youtube","YouTube"],["telegram","Telegram"],["instagram","Instagram"],["x","X"],["facebook","Facebook"]].forEach(([k,l])=>{if(safeUrl(c[k]))o.push([l,c[k]])});return o}
+
+/* ---------- الصفحات ---------- */
+const bridge=()=>{const y=x=>560-430*(1-((x-700)/700)**2);let v="";for(let x=70;x<1400;x+=70)v+=`M${x} 560V${y(x).toFixed(0)}`;
+ return `<svg class="bridge" viewBox="0 0 1400 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 560Q700 -300 1400 560" stroke-width="5"/><path d="M-30 560Q700 -345 1430 560" stroke-width="1.5"/><path d="${v}" stroke-width="1.5"/></svg>`};
+const arch=()=>`<div class="arch"><svg viewBox="0 0 400 420" aria-hidden="true"><path d="M8 420V226C8 112 118 76 200 6c82 70 192 106 192 220v194z" fill="#D4AF37"/><path d="M17 420V228C17 120 122 84 200 18c78 66 183 102 183 210v192z" fill="#fff"/><path d="M28 420V230C28 130 127 92 200 32c73 60 172 98 172 198v190" fill="none" stroke="#D4AF37" stroke-width="1.5"/></svg><img src="logo.webp" alt="${esc(t("full"))}" width="720" height="584"></div>`;
+function vHome(){
+ const fe=pubItems().filter(openable).sort((a,b)=>(pct(b)%100>0)-(pct(a)%100>0)||(a.order||0)-(b.order||0)).slice(0,4);
+ const first=pubItems().find(i=>i.type==="interactive"),c=S.settings,apps=[["Android",safeUrl(c.apk)],["iPhone",safeUrl(c.ios)]].filter(x=>x[1]);
+ return `<section class="hero">${bridge()}<div class="wrap hw"><div class="ht"><h1>${esc(t("heroT"))}</h1><p>${esc(t("missionP"))}</p><div class="acts">${first?`<a class="btn gold" href="#i-${esc(first.id)}">${ic("book")} ${esc(t("startL"))}</a>`:""}<a class="btn ghost" href="#library">${esc(t("explore"))}</a></div></div>${arch()}</div></section>
+ ${fe.length?`<section class="band"><div class="wrap"><div class="sh"><div><h2>${esc(t("avail"))}</h2><p>${esc(t("availS"))}</p></div></div><div class="feats">${fe.map(featCard).join("")}</div></div></section>`:""}
+ <section class="band alt"><div class="wrap"><div class="sh"><div><h2>${esc(t("libT"))}</h2><p>${esc(t("libS"))}</p></div><a class="more" href="#library">${esc(t("explore"))}</a></div>${secGrid()}</div></section>
+ <section class="band radio"><div class="wrap rw"><div><h2>${esc(t("radioT"))}</h2><p>${esc(t("radioD"))}</p><div class="acts"><a class="btn gold" href="${esc(safeUrl(c.radio)||RADIO)}" target="_blank" rel="noopener">${ic("play")} ${esc(t("listenNow"))}</a>${apps.map(([n,u])=>`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join("")}</div></div>${radioSvg}</div></section>
+ <section class="band"><div class="wrap two"><div><h2>${esc(t("about"))}</h2><p>${esc(L(c.about)||t("aboutP"))}</p></div><div><h2>${esc(t("goals"))}</h2><ul class="goals">${["g1","g2","g3","g4"].map(k=>`<li>${esc(t(k))}</li>`).join("")}</ul></div></div></section>`}
+const radioSvg=`<svg class="rad" viewBox="-6 -4 212 138" aria-hidden="true"><path d="M60 30L150 6" stroke="#D4AF37" stroke-width="4" stroke-linecap="round"/><circle cx="150" cy="6" r="5" fill="#D4AF37"/><rect x="18" y="30" width="164" height="100" rx="16" fill="#2f231c" stroke="#D4AF37" stroke-width="4"/><rect x="30" y="42" width="140" height="22" rx="5" fill="#fbf5e8"/><path d="M40 53h120" stroke="#A4876B" stroke-width="1.5" stroke-dasharray="2 6"/><rect x="104" y="45" width="3" height="16" fill="#990000"/><circle cx="68" cy="98" r="24" fill="#1d1510" stroke="#D4AF37" stroke-width="3"/><path d="M52 90h32M49 98h38M52 106h32" stroke="#D4AF37" stroke-opacity=".55" stroke-width="2"/><circle cx="128" cy="92" r="11" fill="#D4AF37"/><circle cx="160" cy="92" r="11" fill="#D4AF37"/><path d="M128 84v6M160 84v6" stroke="#2f231c" stroke-width="2.5" stroke-linecap="round"/><rect x="116" y="110" width="56" height="10" rx="5" fill="#A4876B"/><g class="waves" fill="none" stroke="#D4AF37" stroke-width="3" stroke-linecap="round"><path d="M189 68q7 12 0 24M196 60q12 20 0 40M11 68q-7 12 0 24M4 60q-12 20 0 40"/></g></svg>`;
+const vLibrary=()=>pageHead(t("libT"),t("libS"),[["",t("lib")]])+`<section class="pgb"><div class="wrap">${secGrid()}</div></section>`;
+function vSection(id){
+ const s=S.sections.find(x=>x.id===id);if(!s||(!S.admin&&s.visible===false))return vNotFound();
+ const all=itemsOf(id),f=S.secF[id]||{},lv=[...new Set(all.map(i=>i.level).filter(Boolean))],ty=[...new Set(all.map(i=>i.type))];
+ const list=all.filter(i=>(!f.level||i.level===f.level)&&(!f.type||i.type===f.type));
+ const chip=(k,v,l)=>`<button class="chip" data-a="filter" data-k="${k}" data-s="${esc(id)}" data-v="${esc(v)}" aria-pressed="${(f[k]||"")===v}">${esc(l)}</button>`;
+ return pageHead(L(s.name),L(s.desc),[["#library",t("lib")],["",L(s.name)]])+`<section class="pgb"><div class="wrap">${S.admin?`<div style="margin-bottom:18px"><button class="btn sm" data-a="newItem" data-s="${esc(id)}">${ic("plus")} ${esc(t("newItem"))}</button></div>`:""}
+ ${all.length?`${lv.length>1?`<div class="filters" role="group" aria-label="${esc(t("level"))}">${chip("level","",t("all"))}${lv.map(l=>chip("level",l,l)).join("")}</div>`:""}${ty.length>1?`<div class="filters" role="group" aria-label="${esc(t("type"))}">${chip("type","",t("all"))}${ty.map(x=>chip("type",x,t("t_"+x))).join("")}</div>`:""}<div class="books">${list.map(bookCard).join("")}</div>${list.length?"":`<p class="muted">${esc(t("noRes"))}</p>`}`
+ :`<div class="panel empty"><span class="badge">${ic(s.icon)}</span><p>${esc(t("emptySec"))}</p><a class="btn line" href="#library">${esc(t("explore"))}</a></div>`}</div></section>`}
+const vNotFound=()=>pageHead(t("notFound"),"",[["","404"]])+`<section class="pgb"><div class="wrap"><a class="btn" href="#library">${esc(t("explore"))}</a></div></section>`;
+function vItem(id){
+ const i=S.items.find(x=>x.id===id);if(!i||(!S.admin&&i.published===false))return vNotFound();
+ const s=S.sections.find(x=>x.id===i.sectionId)||{id:"",name:"—"},fav=S.prefs.favs.includes(i.id),k=kindOf(i);
+ const meta=[["level",i.level],["part",i.part],["unit",i.unit],["lesson",i.lesson],["author",i.author]].filter(x=>x[1]);
+ const head=pageHead(i.title,L(i.desc),[["#library",t("lib")],["#s-"+s.id,L(s.name)],["",i.title]],`<div class="tags">${i.sample?`<span class="tag gold">${esc(t("sample"))}</span>`:""}${meta.map(([a,b])=>`<span class="tag">${esc(t(a))}: <span class="ar">${esc(b)}</span></span>`).join("")}</div><div class="acts"><button class="btn ghost sm" data-a="fav" data-i="${esc(i.id)}" aria-pressed="${fav}">${ic("star")} <span>${esc(fav?t("favR"):t("favA"))}</span></button>${S.admin?`<button class="btn ghost sm" data-a="editItem" data-i="${esc(i.id)}">${esc(t("edit"))}</button>`:""}</div>`,"ar");
+ if(k==="native")return head+`<section class="pgb"><div class="wrap reader" id="rd"></div></section>`;
+ const u=safeUrl(i.url),au=safeUrl(i.audio);let body;
+ if(k==="internal"){
+  if(i.type==="pdf"||i.type==="book")body=`<div class="reader"><div><div class="rtool" id="pt"></div><div id="pv"><p class="muted">${esc(t("pdfLoad"))}</p></div></div><aside class="side"><div class="panel"><h3>${esc(t("find"))}</h3><form id="pf" style="display:flex;gap:6px"><input class="sel" style="flex:1" id="pq" aria-label="${esc(t("find"))}"><button class="btn sm" aria-label="${esc(t("search"))}">${ic("search")}</button></form><div id="pr" class="res" style="margin-top:10px"></div></div></aside></div>`;
+  else if(i.type==="video")body=`<video class="media" src="${esc(u)}" controls preload="metadata" playsinline></video>`;
+  else if(i.type==="audio")body=`<div class="panel"><audio src="${esc(u)}" controls preload="metadata" style="width:100%"></audio></div>`;
+  else if(i.type==="image")body=`<img src="${esc(u)}" alt="${esc(i.title)}" style="border-radius:12px">`;
+  else body=`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ic("ext")} ${esc(t("open"))}</a>`;
+ }else if(k==="external")body=`<div class="feats">${featCard(i)}</div>`;
+ else body=`<div class="panel empty"><p>${esc(t("bookSoon"))}</p></div>`;
+ if(au&&i.type!=="audio")body+=`<div class="panel" style="margin-top:16px"><h3>${esc(t("listen"))}</h3><audio src="${esc(au)}" controls preload="metadata" style="width:100%"></audio></div>`;
+ return head+`<section class="pgb"><div class="wrap">${body}</div></section>`}
+
+/* ---------- interactive reader ---------- */
+function startReader(i){
+ const saved=S.prog[i.id]||store.get("p_"+i.id)||{};
+ R={i,page:Math.min(saved.page||0,i.pages.length),z:store.get("zoom")||1,found:[],speaking:false};
+ drawReader();
+}
+function drawReader(){
+ const el=$("#rd");if(!el||!R)return;const i=R.i,N=i.pages.length,qz=(i.quiz||[]).length,onQuiz=R.page>=N,p=i.pages[R.page]||{};
+ const prevA=S.lang==="ar"?"→":"←",nextA=S.lang==="ar"?"←":"→";
+ const total=N+(qz?1:0);
+ el.innerHTML=`<div><div class="rtool" role="toolbar">
+ <button class="btn sm" data-a="rp" ${R.page<=0?"disabled":""} aria-label="${esc(t("prev"))}">${prevA}<span class="hide-m">${esc(t("prev"))}</span></button>
+ <span style="display:flex;align-items:center;gap:4px"><input id="rgo" inputmode="numeric" value="${R.page+1}" aria-label="${esc(t("page"))}"> <span>${esc(t("of"))} ${total}</span></span>
+ <button class="btn sm" data-a="rn" ${R.page>=total-1?"disabled":""} aria-label="${esc(t("next"))}"><span class="hide-m">${esc(t("next"))}</span>${nextA}</button>
+ ${onQuiz?"":`<button class="btn gold sm" data-a="speak">${ic(R.speaking?"stop":"play")} ${esc(R.speaking?t("stop"):t("listen"))}</button>`}
+ <button class="btn line sm" data-a="zo" aria-label="${esc(t("zout"))}">${ic("minus")}</button><button class="btn line sm" data-a="zi" aria-label="${esc(t("zin"))}">${ic("plus")}</button>
+ </div>
+ ${onQuiz?quizHtml(i):`<article class="pg" style="--z:${R.z}"><h2>${esc(p.h||"")}</h2><div class="txt ar" id="rtxt">${wordsHtml(p.t||"")}</div><div class="pn">${esc(t("page"))} ${R.page+1} ${esc(t("of"))} ${total}</div></article>`}
+ <div class="pbar" style="margin-top:12px"><i style="width:${Math.round((R.page+1)/total*100)}%"></i></div></div>
+ <aside class="side"><div class="panel"><h3>${ic("list")} ${esc(t("toc"))}</h3><ul class="toc">${i.pages.map((x,n)=>`<li><button class="ar" data-a="rg" data-p="${n}" ${n===R.page?'aria-current="page"':""}>${n+1}. ${esc(x.h||t("page")+" "+(n+1))}</button></li>`).join("")}${qz?`<li><button data-a="rg" data-p="${N}" ${onQuiz?'aria-current="page"':""}>${N+1}. ${esc(t("ex"))}</button></li>`:""}</ul></div>
+ <div class="panel"><h3>${esc(t("find"))}</h3><form id="rf" style="display:flex;gap:6px"><input class="sel" style="flex:1" id="rq" value="${esc(R.q||"")}" aria-label="${esc(t("find"))}"><button class="btn sm" aria-label="${esc(t("search"))}">${ic("search")}</button></form><div class="res" style="margin-top:10px">${R.found.map(n=>`<button class="ri ar" data-a="rg" data-p="${n}" style="cursor:pointer;text-align:start">${esc(t("page"))} ${n+1}: ${esc(i.pages[n].h||"")}</button>`).join("")}${R.q&&!R.found.length?`<p class="muted">${esc(t("noRes"))}</p>`:""}</div></div>
+ <p class="notice">${esc(t("acGuest"))}</p></aside>`;
+ saveProg();
+}
+function wordsHtml(s){let n=0;return s.split("\n").map(line=>line.split(/(\s+)/).map(w=>/^\s+$/.test(w)||!w?esc(w):`<span class="w" data-n="${n++}">${R.q&&norm(w).includes(norm(R.q))?`<mark>${esc(w)}</mark>`:esc(w)}</span>`).join("")).join("\n")}
+function quizHtml(i){const a=R.ans||{};return `<article class="pg" style="text-align:start"><h2>${esc(t("ex"))}</h2><form id="qz">${i.quiz.map((q,n)=>`<div class="q"><p class="ar" style="text-align:start">${n+1}. ${esc(q.q)}</p>${q.o.map((o,m)=>`<label class="ar ${R.checked?(m===q.a?"ok":(a[n]===m?"no":"")):""}"><input type="radio" name="q${n}" value="${m}" ${a[n]===m?"checked":""}> ${esc(o)}</label>`).join("")}</div>`).join("")}
+ <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="btn">${esc(t("check"))}</button>${R.checked?`<b style="font-size:20px">${esc(t("score"))}: ${R.score} / ${i.quiz.length}</b>`:""}</div></form></article>`}
+function saveProg(){if(!R)return;const i=R.i,total=i.pages.length+((i.quiz||[]).length?1:0);
+ const prev=S.prog[i.id]||{};const rec={page:R.page,total,done:!!(prev.done||R.page>=total-1&&(!i.quiz||!i.quiz.length||R.checked)),score:R.checked?R.score:(prev.score??null),qn:(i.quiz||[]).length,ts:Date.now()};
+ S.prog[i.id]=rec;store.set("p_"+i.id,rec);}
+function speak(){
+ if(R.speaking){speechSynthesis.cancel();R.speaking=false;drawReader();return}
+ if(!("speechSynthesis" in window)){toast(t("listenNo"));return}
+ const p=R.i.pages[R.page];const u=new SpeechSynthesisUtterance(p.t.replace(/\n/g," "));u.lang="ar-SA";u.rate=.8;
+ const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));if(v)u.voice=v;else if(speechSynthesis.getVoices().length){toast(t("listenNo"));return}
+ const words=[];let pos=0;p.t.replace(/\n/g," ").split(/(\s+)/).forEach(w=>{if(w&&!/^\s+$/.test(w))words.push(pos);pos+=w.length});
+ u.onboundary=e=>{let n=0;while(n+1<words.length&&words[n+1]<=e.charIndex)n++;document.querySelectorAll("#rtxt .w.on").forEach(x=>x.classList.remove("on"));const w=document.querySelector(`#rtxt .w[data-n="${n}"]`);if(w)w.classList.add("on")};
+ u.onend=u.onerror=()=>{R.speaking=false;drawReader()};
+ R.speaking=true;speechSynthesis.cancel();speechSynthesis.speak(u);drawReader();
+}
+
+/* ---------- PDF reader (uploaded files) ---------- */
+let pdfLib=null;
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function startPdf(i){
+ const P={doc:null,n:1,z:1,i};R={pdf:P,i};
+ try{if(!pdfLib){const b="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";await loadScript(b+"pdf.worker.min.js");await loadScript(b+"pdf.min.js");pdfLib=window.pdfjsLib;pdfLib.GlobalWorkerOptions.workerSrc=b+"pdf.worker.min.js"}
+  P.doc=await pdfLib.getDocument({url:safeUrl(i.url),isEvalSupported:false}).promise;const sv=S.prog[i.id]||store.get("p_"+i.id);P.n=Math.min(Math.max(1,(sv&&sv.page||0)+1),P.doc.numPages);drawPdf()}
+ catch(e){const v=$("#pv");if(v)v.innerHTML=`<p class="notice">${esc(t("pdfErr"))}</p><a class="btn gold" href="${esc(safeUrl(i.url))}" target="_blank" rel="noopener">${ic("ext")} ${esc(t("openNew"))}</a>`}
+}
+async function drawPdf(){const P=R&&R.pdf;if(!P||!$("#pv"))return;const N=P.doc.numPages,prevA=S.lang==="ar"?"→":"←",nextA=S.lang==="ar"?"←":"→";
+ $("#pt").innerHTML=`<button class="btn sm" data-a="pp" ${P.n<=1?"disabled":""} aria-label="${esc(t("prev"))}">${prevA}</button><span style="display:flex;align-items:center;gap:4px"><input id="pgo" inputmode="numeric" value="${P.n}" aria-label="${esc(t("page"))}"> ${esc(t("of"))} ${N}</span><button class="btn sm" data-a="pn" ${P.n>=N?"disabled":""} aria-label="${esc(t("next"))}">${nextA}</button><button class="btn line sm" data-a="pzo" aria-label="${esc(t("zout"))}">${ic("minus")}</button><button class="btn line sm" data-a="pzi" aria-label="${esc(t("zin"))}">${ic("plus")}</button>`;
+ const page=await P.doc.getPage(P.n),w=$("#pv").clientWidth||700,vp0=page.getViewport({scale:1}),sc=w/vp0.width*P.z*(window.devicePixelRatio||1),vp=page.getViewport({scale:sc});
+ const c=document.createElement("canvas");c.className="pdf";c.width=vp.width;c.height=vp.height;c.style.width=(100*P.z)+"%";
+ await page.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;const v=$("#pv");if(!v)return;v.innerHTML="";v.style.overflowX="auto";v.appendChild(c);
+ const rec={page:P.n-1,total:N,done:P.n>=N,ts:Date.now()};S.prog[P.i.id]=rec;store.set("p_"+P.i.id,rec);}
+async function searchPdf(q){const P=R&&R.pdf;if(!P||!q)return;const out=[];for(let n=1;n<=P.doc.numPages&&out.length<30;n++){const tc=await(await P.doc.getPage(n)).getTextContent();if(norm(tc.items.map(x=>x.str).join(" ")).includes(norm(q)))out.push(n)}
+ $("#pr").innerHTML=out.map(n=>`<button class="ri" data-a="pg" data-p="${n}" style="cursor:pointer">${esc(t("page"))} ${n}</button>`).join("")||`<p class="muted">${esc(t("noRes"))}</p>`}
+
+/* ---------- search ---------- */
+function vSearch(q){
+ const nq=norm(q.trim());let res=[];
+ if(nq){secs().forEach(s=>{const h=[...Object.values(s.name||{}),...Object.values(s.desc||{})].join(" ");if(norm(h).includes(nq))res.push({h:"#s-"+s.id,icon:s.icon,b:L(s.name),sm:t("section")})});
+  pubItems().filter(openable).forEach(i=>{const s=S.sections.find(x=>x.id===i.sectionId)||{};const h=[i.title,i.alt,i.author,i.level,i.part,i.unit,i.lesson,...Object.values(i.desc||{}),...(i.pages||[]).map(p=>p.h+" "+p.t)].join(" ");if(norm(h).includes(nq))res.push({h:itemHref(i).h,x:itemHref(i).x,icon:s.icon,b:i.title,ar:1,sm:[L(s.name),i.level,i.unit,i.lesson,t("t_"+i.type)].filter(Boolean).join(" › ")})})}
+ return pageHead(t("search"),"",[["",t("search")]])+`<section class="pgb"><div class="wrap"><form class="hsearch" id="ss" role="search"><input id="sq" type="search" value="${esc(q)}" placeholder="${esc(t("sph"))}" aria-label="${esc(t("search"))}"><button class="btn sm">${ic("search")}</button></form>
+ ${nq?`<h2 style="margin-bottom:14px">${esc(t("results"))} (${res.length})</h2>`:""}<div class="res">${res.map(r=>`<a class="ri" href="${esc(r.h)}"${r.x||""}><span class="badge">${ic(r.icon)}</span><div><b class="${r.ar?"ar":""}" style="text-align:start">${esc(r.b)}</b><small>${esc(r.sm)}</small></div></a>`).join("")}${nq&&!res.length?`<p class="muted">${esc(t("noRes"))}</p>`:""}</div></div></section>`}
+
+/* ---------- صفحة الطالب ---------- */
+function vAccount(){
+ const favs=S.items.filter(i=>S.prefs.favs.includes(i.id)),started=S.items.filter(i=>S.prog[i.id]);
+ return pageHead(t("acT"),t("acGuest"),[["",t("account")]])+`<section class="pgb"><div class="wrap acc">
+ <section><h2>${esc(t("myProg"))}</h2>${started.length?`<div class="res">${started.map(i=>{const p=pct(i),r=S.prog[i.id];return `<a class="ri" href="#i-${esc(i.id)}"><span class="badge">${ic(r.done?"star":"book")}</span><div><b class="ar">${esc(i.title)}</b><small>${esc(r.done?t("done"):t("cont"))} · ${p}%${r.score!=null&&r.qn?` · ${esc(t("score"))}: ${r.score}/${r.qn}`:""}</small><div class="pbar" style="margin-top:6px"><i style="width:${p}%"></i></div></div></a>`}).join("")}</div>`:`<p class="muted">${esc(t("noProg"))}</p>`}</section>
+ <section><h2>${esc(t("favs"))}</h2>${favs.length?`<div class="books">${favs.map(bookCard).join("")}</div>`:`<p class="muted">${esc(t("noFav"))}</p>`}</section>
+ <section><h2>${esc(t("prefLang"))}</h2><div class="filters" style="margin:0">${LANGS.map(l=>`<button class="chip" lang="${l}" data-a="lang" data-v="${l}" aria-pressed="${l===S.lang}">${LN[l]}</button>`).join("")}</div></section>
+ <section><h2>${esc(t("themeT"))}</h2><div class="sws" id="sws" style="padding:0">${swatches()}</div></section>
+ </div></section>`}
+
+const TEXT={
+privacy:{
+ar:["نحترم خصوصية طلابنا. لا تطلب المنصة إنشاء حساب، ولا تجمع أسماءكم ولا أرقامكم.","تُحفظ لغتكم المفضلة ولون المنصة وكتبكم المفضلة وتقدّمكم ونتائج تمارينكم في متصفحكم على جهازكم فقط، ولا تُرسل إلينا. ويمكنكم حذفها في أي وقت بمسح بيانات الموقع من إعدادات المتصفح.","تُحمَّل خطوط المنصة من خدمة Google Fonts، وقد تُحمَّل أداة عرض ملفات PDF من خدمة cdnjs، فيصل إلى الخدمتين عنوان الإنترنت الخاص بجهازكم كما في أي موقع.","روابط الكتب الخارجية والراديو وواتساب تفتح مواقع أخرى لها سياساتها الخاصة."],
+en:["We respect our students' privacy. The platform does not ask you to create an account and does not collect your name or number.","Your language, platform colour, favourite books, progress and exercise results are saved only in your browser on your device and are not sent to us. You can delete them at any time by clearing this site's data in your browser settings.","Fonts are loaded from Google Fonts, and the PDF viewer may be loaded from cdnjs. As on any website, these services receive your device's IP address.","Links to external books, the radio and WhatsApp open other sites with their own policies."],
+ru:["Мы уважаем конфиденциальность наших студентов. Платформа не требует создания аккаунта и не собирает ваше имя или номер.","Язык, цвет платформы, избранные книги, прогресс и результаты упражнений хранятся только в браузере на вашем устройстве и не отправляются нам. Вы можете удалить их в любой момент, очистив данные сайта в настройках браузера.","Шрифты загружаются из Google Fonts, а средство просмотра PDF может загружаться из cdnjs. Как и на любом сайте, эти службы получают IP-адрес вашего устройства.","Ссылки на внешние книги, радио и WhatsApp открывают другие сайты со своими правилами."],
+fr:["Nous respectons la vie privée de nos étudiants. La plateforme ne demande pas de créer un compte et ne collecte ni votre nom ni votre numéro.","Votre langue, la couleur de la plateforme, vos livres favoris, votre progression et vos résultats sont enregistrés uniquement dans votre navigateur, sur votre appareil, et ne nous sont pas envoyés. Vous pouvez les supprimer à tout moment en effaçant les données du site dans les réglages du navigateur.","Les polices sont chargées depuis Google Fonts et le lecteur PDF peut être chargé depuis cdnjs. Comme sur tout site, ces services reçoivent l'adresse IP de votre appareil.","Les liens vers les livres externes, la radio et WhatsApp ouvrent d'autres sites qui ont leurs propres politiques."],
+uz:["Biz talabalarimizning maxfiyligini hurmat qilamiz. Platforma hisob ochishni talab qilmaydi, ismingiz yoki raqamingizni toʻplamaydi.","Til, platforma rangi, sevimli kitoblar, natijalar va mashq ballari faqat qurilmangizdagi brauzerda saqlanadi va bizga yuborilmaydi. Ularni istalgan vaqtda brauzer sozlamalarida sayt maʼlumotlarini tozalab oʻchirishingiz mumkin.","Shriftlar Google Fonts xizmatidan, PDF koʻrsatuvchi vosita esa cdnjs xizmatidan yuklanishi mumkin. Har qanday saytdagi kabi, bu xizmatlar qurilmangizning IP manzilini oladi.","Tashqi kitoblar, radio va WhatsApp havolalari oʻz siyosatiga ega boshqa saytlarni ochadi."]},
+terms:{
+ar:["المحتوى التعليمي في المنصة مخصص للتعلّم الشخصي، ولا يجوز إعادة نشره دون إذن المعهد.","تبقى حقوق الكتب والمواد لأصحابها، وتُعرض الروابط الخارجية من مواقعها الأصلية.","رموز الدخول إلى الكتب المحمية شخصية، فلا تشاركوها مع غيركم."],
+en:["Learning content on the platform is for personal study and may not be republished without the institute's permission.","Rights to books and materials remain with their owners. External links are served from their original sites.","Access codes for protected books are personal. Please do not share them."],
+ru:["Учебные материалы платформы предназначены для личного изучения; их нельзя публиковать повторно без разрешения института.","Права на книги и материалы принадлежат их владельцам. Внешние ссылки ведут на исходные сайты.","Коды доступа к защищённым книгам являются личными. Пожалуйста, не передавайте их другим."],
+fr:["Le contenu pédagogique est destiné à l'étude personnelle et ne peut être republié sans l'autorisation de l'institut.","Les droits sur les livres et les ressources restent à leurs propriétaires. Les liens externes mènent à leurs sites d'origine.","Les codes d'accès aux livres protégés sont personnels. Merci de ne pas les partager."],
+uz:["Platformadagi taʼlim materiallari shaxsiy oʻrganish uchun moʻljallangan; institut ruxsatisiz qayta chop etish mumkin emas.","Kitob va materiallarga boʻlgan huquqlar egalarida qoladi. Tashqi havolalar asl saytlarga olib boradi.","Himoyalangan kitoblarning kirish kodlari shaxsiydir. Iltimos, ularni boshqalarga bermang."]}};
+const vText=k=>pageHead(t(k),"",[["",t(k)]])+`<section class="pgb"><div class="wrap"><div class="prose">${TEXT[k][S.lang].map(p=>`<p>${esc(p)}</p>`).join("")}</div></div></section>`;
+
+/* ---------- admin ---------- */
+function vAdmin(tab){
+ if(!S.admin)return pageHead(t("admin"),"",[["",t("admin")]])+`<section class="pgb"><div class="wrap"><p class="notice">${esc(t("adminOnly"))}</p></div></section>`;
+ tab=tab||"content";const tabs=["content","secs","newsT","settings","links","stats","backup"];
+ return pageHead(t("admin"),"",[["",t("admin")]])+`<div class="wrap adm"><nav>${tabs.map(x=>`<button data-a="tab" data-v="${x}" ${x===tab?'aria-current="page"':""}>${esc(t(x))}</button>`).join("")}</nav><div id="admBody">${admTab(tab)}</div></div>`}
+function admTab(tab){
+ const secName=id=>L((S.sections.find(s=>s.id===id)||{}).name)||"—";
+ if(tab==="content"){const f=S.admSec||"";const list=S.items.filter(i=>!f||i.sectionId===f).sort((a,b)=>secName(a.sectionId).localeCompare(secName(b.sectionId))||(a.order||0)-(b.order||0));
+  return `<div class="sh"><h2>${esc(t("content"))}</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><select class="sel" data-a="admSec"><option value="">${esc(t("all"))}</option>${S.sections.map(s=>`<option value="${esc(s.id)}" ${f===s.id?"selected":""}>${esc(L(s.name))}</option>`).join("")}</select><button class="btn" data-a="newItem" data-s="${esc(f)}">${ic("plus")} ${esc(t("newItem"))}</button></div></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>${esc(t("title"))}</th><th>${esc(t("section"))}</th><th>${esc(t("type"))}</th><th>${esc(t("visible"))}</th><th></th></tr></thead><tbody>${list.map(i=>`<tr><td class="ar" style="text-align:start"><a href="#i-${esc(i.id)}">${esc(i.title)}</a></td><td>${esc(secName(i.sectionId))}</td><td>${esc(t("t_"+i.type))}</td><td><button class="chip" data-a="togItem" data-i="${esc(i.id)}" aria-pressed="${i.published!==false}">${esc(i.published!==false?t("pub"):t("hidden"))}</button></td><td><div class="acts"><button class="btn line sm" data-a="editItem" data-i="${esc(i.id)}">${esc(t("edit"))}</button><button class="btn line sm" data-a="delItem" data-i="${esc(i.id)}">${esc(t("del"))}</button></div></td></tr>`).join("")}</tbody></table></div>${list.length?"":`<p class="muted">${esc(t("emptySec"))}</p>`}`}
+ if(tab==="secs")return `<div class="sh"><h2>${esc(t("secs"))}</h2><button class="btn" data-a="newSec">${ic("plus")} ${esc(t("newSec"))}</button></div><div class="scroll"><table class="stack"><thead><tr><th>${esc(t("order"))}</th><th>${esc(t("section"))}</th><th>${esc(t("items"))}</th><th>${esc(t("visible"))}</th><th></th></tr></thead><tbody>${S.sections.slice().sort((a,b)=>(a.order||0)-(b.order||0)).map(s=>`<tr><td>${esc(s.order)}</td><td><span style="display:inline-flex;gap:8px;align-items:center">${ic(s.icon)} ${esc(L(s.name))}</span></td><td>${S.items.filter(i=>i.sectionId===s.id).length}</td><td><button class="chip" data-a="togSec" data-i="${esc(s.id)}" aria-pressed="${s.visible!==false}">${esc(s.visible!==false?t("pub"):t("hidden"))}</button></td><td><div class="acts"><button class="btn line sm" data-a="editSec" data-i="${esc(s.id)}">${esc(t("edit"))}</button><button class="btn line sm" data-a="delSec" data-i="${esc(s.id)}">${esc(t("del"))}</button></div></td></tr>`).join("")}</tbody></table></div>`;
+ if(tab==="newsT")return `<div class="sh"><h2>${esc(t("newsT"))}</h2><button class="btn" data-a="newNews">${ic("plus")} ${esc(t("newNews"))}</button></div><div class="scroll"><table class="stack"><thead><tr><th>${esc(t("order"))}</th><th>${esc(t("text"))}</th><th>${esc(t("until"))}</th><th>${esc(t("visible"))}</th><th></th></tr></thead><tbody>${S.news.slice().sort((a,b)=>(a.order||0)-(b.order||0)).map(n=>`<tr><td>${esc(n.order)}</td><td>${esc(L(n.text))}</td><td>${esc(n.until||"—")}</td><td><button class="chip" data-a="togNews" data-i="${esc(n.id)}" aria-pressed="${n.visible!==false}">${esc(n.visible!==false?t("pub"):t("hidden"))}</button></td><td><div class="acts"><button class="btn line sm" data-a="editNews" data-i="${esc(n.id)}">${esc(t("edit"))}</button><button class="btn line sm" data-a="delNews" data-i="${esc(n.id)}">${esc(t("del"))}</button></div></td></tr>`).join("")}</tbody></table></div>`;
+ if(tab==="settings"){const c=S.settings||{};const F=[["radio","رابط الراديو (https://)"],["apk","Android APK (https://)"],["ios","iPhone iOS (https://)"],["email","Email"],["phone","Phone / الهاتف"],["whatsapp","WhatsApp"],["website","Website (https://)"],["youtube","YouTube (https://)"],["telegram","Telegram (https://)"],["instagram","Instagram (https://)"],["x","X (https://)"],["facebook","Facebook (https://)"]];
+  const CT=Array.isArray(c.contacts)?c.contacts:[];return `<h2>${esc(t("settings"))}</h2><form class="fm" id="setF"><div class="f"><b>${esc(S.lang==="ar"?"أرقام التواصل (واتساب)":"Contact numbers (WhatsApp)")}</b></div>${[0,1,2,3,4].map(n=>{const x=CT[n]||{};return `<label>${esc(S.lang==="ar"?"الاسم بالعربية":"Name (Arabic)")}<input name="ca${n}" dir="rtl" value="${esc(x.ar||"")}"></label><label>${esc(S.lang==="ar"?"الاسم بالحروف اللاتينية":"Name (Latin)")}<input name="cl${n}" dir="ltr" value="${esc(x.lat||"")}"></label><label class="f">${esc(S.lang==="ar"?"الرقم مع مفتاح الدولة":"Number with country code")}<input name="cp${n}" dir="ltr" inputmode="tel" value="${esc(x.phone||"")}" placeholder="+966…"></label>`}).join("")}${F.map(([k,l])=>`<label>${esc(l)}<input name="${k}" value="${esc(c[k]||"")}" dir="ltr"></label>`).join("")}${LANGS.map(l=>`<label class="f">${esc(t("about"))} — ${LN[l]}<textarea name="about_${l}" dir="${l==="ar"?"rtl":"ltr"}">${esc((c.about||{})[l]||"")}</textarea></label>`).join("")}<div class="f"><button class="btn">${esc(t("save"))}</button></div></form>`}
+ if(tab==="links"){const rows=S.items.filter(i=>i.type!=="interactive");
+  return `<h2>${esc(t("links"))}</h2><p class="muted">${esc(S.lang==="ar"?"يُصنَّف كل رابط حسب طبيعته: الملفات المرفوعة على المنصة تُعرض داخلياً، والروابط الخارجية تُفتح في نافذة جديدة.":"Each link is classified: files uploaded to the platform are shown inside it, external links open in a new window.")}</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>${esc(t("title"))}</th><th>${esc(t("url"))}</th><th>${esc(t("detected"))}</th></tr></thead><tbody>${rows.map(i=>{const k=kindOf(i),u=String(i.url||"");return `<tr><td class="ar" style="text-align:start">${esc(i.title)}</td><td dir="ltr" style="overflow-wrap:anywhere;font-size:13px">${esc(u.slice(0,70))}</td><td><span class="tag ${k==="internal"?"gold":k==="external"?"":"red"}">${esc(k==="internal"?t("internal"):k==="external"?t("external"):u?t("invalid"):t("nourl"))}</span></td></tr>`}).join("")}</tbody></table></div>`}
+ if(tab==="stats"){const pub=S.items.filter(i=>i.published!==false).length;const by=TYPES.map(x=>[x,S.items.filter(i=>i.type===x).length]).filter(x=>x[1]);const mx=Math.max(1,...S.sections.map(s=>S.items.filter(i=>i.sectionId===s.id).length));
+  return `<h2>${esc(t("stats"))}</h2><div class="kpis"><div class="kpi"><b>${S.sections.length}</b>${esc(t("secs"))}</div><div class="kpi"><b>${S.items.length}</b>${esc(t("content"))}</div><div class="kpi"><b>${pub}</b>${esc(t("pub"))}</div><div class="kpi"><b>${S.items.length-pub}</b>${esc(t("hidden"))}</div><div class="kpi"><b>${liveNews().length}</b>${esc(t("newsT"))}</div></div>
+  <div class="panel"><h3>${esc(t("secs"))}</h3>${S.sections.map(s=>{const n=S.items.filter(i=>i.sectionId===s.id).length;return `<div style="display:grid;grid-template-columns:minmax(0,1fr) 2fr 30px;gap:10px;align-items:center;padding:4px 0"><span style="font-size:14px">${esc(L(s.name))}</span><div class="pbar" style="height:12px"><i style="width:${n/mx*100}%"></i></div><b>${n}</b></div>`}).join("")}
+  <h3 style="margin-top:14px">${esc(t("type"))}</h3><p>${by.map(([x,n])=>`<span class="tag" style="margin:2px">${esc(t("t_"+x))}: ${n}</span>`).join("")}</p></div>`}
+ if(tab==="backup")return backupHtml();
+ return ""}
+
+function modal(html){$("#ov").innerHTML=`<div class="ov" role="dialog" aria-modal="true"><div class="md">${html}</div></div>`;const f=$("#ov input,#ov select,#ov textarea,#ov button");if(f)f.focus()}
+function closeModal(){$("#ov").innerHTML=""}
+function ask(msg,fn){modal(`<p style="font-size:18px">${esc(msg)}</p><div class="acts"><button class="btn" id="yes">${esc(t("del"))}</button><button class="btn line" data-a="close">${esc(t("cancel"))}</button></div>`);$("#yes").onclick=()=>{closeModal();fn()}}
+function langFields(name,obj,area){return `<details class="lg" open><summary>${esc(t(name==="name"?"section":name==="text"?"text":"desc"))} — ${LANGS.length} ${S.lang==="ar"?"لغات":"languages"}</summary><div class="fm" style="margin-top:8px">${LANGS.map(l=>`<label class="${area?"f":""}">${LN[l]}${area?`<textarea name="${name}_${l}" dir="${l==="ar"?"rtl":"ltr"}">${esc((obj||{})[l]||"")}</textarea>`:`<input name="${name}_${l}" dir="${l==="ar"?"rtl":"ltr"}" value="${esc((obj||{})[l]||"")}">`}</label>`).join("")}</div></details>`}
+const pickL=(fd,name)=>{const o={};LANGS.forEach(l=>{const v=String(fd.get(name+"_"+l)||"").trim();if(v)o[l]=v});return o};
+function pagesToText(p){return(p||[]).map(x=>(x.h||"")+"\n"+(x.t||"")).join("\n---\n")}
+function textToPages(s){return String(s||"").split(/\n-{3,}\n/).map(b=>{const a=b.trim().split("\n");return{h:(a.shift()||"").trim(),t:a.join("\n").trim()}}).filter(x=>x.h||x.t)}
+function quizToText(q){return(q||[]).map(x=>[x.q,...x.o.map((o,m)=>(m===x.a?"*":"")+o)].join("\n")).join("\n\n")}
+function textToQuiz(s){return String(s||"").trim().split(/\n\s*\n/).map(b=>{const a=b.trim().split("\n").map(x=>x.trim()).filter(Boolean);if(a.length<3)return null;const q=a.shift();let ans=0;const o=a.map((x,m)=>{if(x.startsWith("*")){ans=m;return x.slice(1).trim()}return x});return{q,o,a:ans}}).filter(Boolean)}
+
+function itemForm(i,secId){i=i||{sectionId:secId||(S.sections[0]||{}).id,type:"pdf",published:true,order:itemsOf(secId||"").length+1};
+ modal(`<h2>${esc(i.id?t("edit"):t("newItem"))}</h2><form class="fm" id="itF">
+ <label>${esc(t("section"))}<select name="sectionId">${S.sections.map(s=>`<option value="${esc(s.id)}" ${s.id===i.sectionId?"selected":""}>${esc(L(s.name))}</option>`).join("")}</select></label>
+ <label>${esc(t("type"))}<select name="type" id="itType">${TYPES.map(x=>`<option value="${x}" ${x===i.type?"selected":""}>${esc(t("t_"+x))}</option>`).join("")}</select></label>
+ <label class="f">${esc(t("title"))}<input name="title" required dir="rtl" value="${esc(i.title||"")}"></label>
+ <label>${esc(t("altTitle"))}<input name="alt" dir="ltr" value="${esc(i.alt||"")}"></label>
+ <label>${esc(t("author"))}<input name="author" value="${esc(i.author||"")}"></label>
+ <label>${esc(t("level"))}<input name="level" value="${esc(i.level||"")}"></label><label>${esc(t("part"))}<input name="part" value="${esc(i.part||"")}"></label>
+ <label>${esc(t("unit"))}<input name="unit" value="${esc(i.unit||"")}"></label><label>${esc(t("lesson"))}<input name="lesson" value="${esc(i.lesson||"")}"></label>
+ <label class="f" id="urlL">${esc(t("url"))} <span class="hint">https://… ${S.lang==="ar"?"أو ضع الملف في مجلد files واكتب: files/book.pdf":"or put the file in the files folder and type: files/book.pdf"}</span><span style="display:flex;gap:6px"><input name="url" id="fUrl" dir="ltr" style="flex:1" value="${esc(i.url||"")}"></span><span class="hint" id="urlInfo"></span></label>
+ <label>${esc(t("cover"))}<span style="display:flex;gap:6px"><input name="cover" id="fCov" dir="ltr" style="flex:1" value="${esc(i.cover||"")}" placeholder="files/cover.webp"></span></label>
+ <label>${esc(t("audio"))}<span style="display:flex;gap:6px"><input name="audio" id="fAu" dir="ltr" style="flex:1" value="${esc(i.audio||"")}"></span></label>
+ ${langFields("desc",i.desc,true)}
+ <div class="f" id="natF" ${i.type==="interactive"?"":"hidden"}><label>${esc(t("pagesF"))} <span class="hint">${esc(S.lang==="ar"?"السطر الأول عنوان الصفحة، ثم نصها. افصل بين الصفحات بسطر فيه ---":"First line = page heading, then its text. Separate pages with a line ---")}</span><textarea name="pages" dir="rtl" style="min-height:160px">${esc(pagesToText(i.pages))}</textarea></label>
+ <label style="margin-top:10px">${esc(t("quizF"))} <span class="hint">${esc(S.lang==="ar"?"السؤال في سطر ثم الخيارات تحته، وضع * قبل الإجابة الصحيحة. اترك سطراً فارغاً بين الأسئلة":"Question on one line, options below, put * before the right answer, blank line between questions")}</span><textarea name="quiz" dir="rtl" style="min-height:120px">${esc(quizToText(i.quiz))}</textarea></label></div>
+ <label>${esc(t("order"))}<input name="order" type="number" value="${esc(i.order||1)}"></label>
+ <label>${esc(S.lang==="ar"?"اسم السلسلة (للغلاف)":"Series name (cover)")}<input name="series" dir="rtl" value="${esc(i.series||"")}"></label>
+ <label>${esc(S.lang==="ar"?"رقم الكتاب / الجزء (للغلاف)":"Book / part no. (cover)")}<span style="display:flex;gap:6px"><input name="bookNo" type="number" min="0" max="9" value="${esc(i.bookNo||"")}"><input name="partNo" type="number" min="0" max="9" value="${esc(i.partNo||"")}"></span></label>
+ <label class="ck"><input type="checkbox" name="locked" ${i.locked?"checked":""}> ${esc(t("lockT"))}</label>
+ <label class="ck"><input type="checkbox" name="published" ${i.published!==false?"checked":""}> ${esc(t("visible"))}</label>
+ <div class="f acts"><button class="btn">${esc(t("save"))}</button><button type="button" class="btn line" data-a="close">${esc(t("cancel"))}</button></div></form>`);
+ const f=$("#itF");const info=()=>{const u=f.url.value.trim(),ty=f.type.value;$("#natF").hidden=ty!=="interactive";$("#urlL").hidden=ty==="interactive";const k=kindOf({url:u,type:ty});$("#urlInfo").textContent=ty==="interactive"?"":k==="internal"?t("internal"):k==="external"?t("external")+(detect(u)?" · "+t("t_"+detect(u)):""):u?t("invalid"):""};
+ f.url.oninput=()=>{const d=detect(f.url.value.trim());if(d&&!i.id)f.type.value=d;info()};f.type.onchange=info;info();
+ f.onsubmit=async e=>{e.preventDefault();const fd=new FormData(f);const rec={...i,id:i.id||uid(),sectionId:fd.get("sectionId"),type:fd.get("type"),title:String(fd.get("title")).trim(),alt:fd.get("alt").trim(),author:fd.get("author").trim(),level:fd.get("level").trim(),part:fd.get("part").trim(),unit:fd.get("unit").trim(),lesson:fd.get("lesson").trim(),url:fd.get("url").trim(),cover:fd.get("cover").trim(),audio:fd.get("audio").trim(),desc:pickL(fd,"desc"),order:+fd.get("order")||1,series:String(fd.get("series")||"").trim(),bookNo:+fd.get("bookNo")||0,partNo:+fd.get("partNo")||0,locked:!!fd.get("locked"),published:!!fd.get("published"),ts:i.ts||Date.now()};
+  if(rec.type==="interactive"){rec.pages=textToPages(fd.get("pages"));rec.quiz=textToQuiz(fd.get("quiz"))}else{delete rec.pages;delete rec.quiz}
+  if(!rec.title)return;if(rec.type!=="interactive"&&rec.url&&!safeUrl(rec.url)){toast(t("invalid"));return}
+  if(rec.cover&&!safeUrl(rec.cover)){toast(t("invalid"));return}
+  delete rec.sample;await put("items",rec)}}
+function detect(u){u=u.toLowerCase();if(/\.pdf(\?|$)/.test(u))return"pdf";if(/\.(mp3|wav|ogg|m4a)(\?|$)/.test(u))return"audio";if(/\.(mp4|webm)(\?|$)|youtube\.com|youtu\.be|vimeo\.com/.test(u))return"video";if(/\.(jpe?g|png|webp|gif)(\?|$)/.test(u))return"image";if(/^https:\/\//.test(u))return"link";return""}
+function secForm(s){s=s||{icon:"book",visible:true,order:S.sections.length+1};
+ modal(`<h2>${esc(s.id?t("edit"):t("newSec"))}</h2><form class="fm" id="scF">${langFields("name",s.name,false)}${langFields("desc",s.desc,true)}
+ <label>${esc(t("icon"))}<select name="icon">${ICONS.map(x=>`<option ${x===s.icon?"selected":""}>${x}</option>`).join("")}</select></label>
+ <label>${esc(t("order"))}<input name="order" type="number" value="${esc(s.order)}"></label>
+ <label class="f">${esc(t("image"))}<span style="display:flex;gap:6px"><input name="image" id="fImg" dir="ltr" style="flex:1" value="${esc(s.image||"")}"></span></label>
+ <label class="ck"><input type="checkbox" name="visible" ${s.visible!==false?"checked":""}> ${esc(t("visible"))}</label>
+ <div class="f acts"><button class="btn">${esc(t("save"))}</button><button type="button" class="btn line" data-a="close">${esc(t("cancel"))}</button></div></form>`);
+ $("#scF").onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);const name=pickL(fd,"name");if(!name.ar){toast(t("section")+" — العربية");return}
+  const img=String(fd.get("image")||"").trim();if(img&&!safeUrl(img)){toast(t("invalid"));return}
+  await put("sections",{...s,id:s.id||uid(),name,desc:pickL(fd,"desc"),icon:fd.get("icon"),order:+fd.get("order")||1,image:img,visible:!!fd.get("visible")})}}
+function newsForm(n){n=n||{visible:true,order:S.news.length+1};
+ modal(`<h2>${esc(n.id?t("edit"):t("newNews"))}</h2><form class="fm" id="nwF">${langFields("text",n.text,false)}
+ <label>${esc(t("order"))}<input name="order" type="number" value="${esc(n.order)}"></label><label>${esc(t("until"))}<input name="until" type="date" value="${esc(n.until||"")}"></label>
+ <label class="ck"><input type="checkbox" name="visible" ${n.visible!==false?"checked":""}> ${esc(t("visible"))}</label>
+ <div class="f acts"><button class="btn">${esc(t("save"))}</button><button type="button" class="btn line" data-a="close">${esc(t("cancel"))}</button></div></form>`);
+ $("#nwF").onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);const text=pickL(fd,"text");if(!text.ar)return;await put("news",{...n,id:n.id||uid(),text,order:+fd.get("order")||1,until:fd.get("until")||"",visible:!!fd.get("visible")})}}
+
+/* ---------- حفظ المسودة والنشر (وضع التحرير: ?edit) ---------- */
+const data=()=>({sections:S.sections,items:S.items,news:S.news,settings:S.settings});
+const fileText=()=>"window.JISR_CONTENT = "+JSON.stringify(data(),null,1)+";\n";
+function backupHtml(){const ar=S.lang==="ar";return `<h2>${esc(t("backup"))}</h2><p>${esc(ar?"للنشر: نزّل ملف المحتوى، وضعه في مجلد المنصة مكان content.js القديم، ثم ارفع المجلد إلى الاستضافة.":"To publish: download the content file, put it in the platform folder in place of the old content.js, then upload the folder to your host.")}</p><p><button class="btn" data-a="dl">${esc(t("dl"))}</button></p>
+ <p>${esc(ar?"للاستعادة: الصق محتوى ملف سابق هنا.":"To restore: paste the text of an earlier file here.")}</p><textarea class="sel" style="width:100%;min-height:140px;font-size:13px" dir="ltr" id="rs" aria-label="${esc(t("restore"))}"></textarea><p><button class="btn line" data-a="restore">${esc(t("restore"))}</button></p>`}
+function saved(){store.set("draft",data());closeModal();toast(t("saved"));render(1)}
+function put(col,rec){rec=JSON.parse(JSON.stringify(rec));if(col==="site"){S.settings=rec}else S[col]=S[col].some(x=>x.id===rec.id)?S[col].map(x=>x.id===rec.id?rec:x):[...S[col],rec];saved()}
+function del(col,id){S[col]=S[col].filter(x=>x.id!==id);saved()}
+function download(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([fileText()],{type:"text/javascript"}));a.download="content.js";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+
+/* ---------- الإطار ---------- */
+function shell(){
+ const h=document.documentElement,ar=S.lang==="ar";h.lang=S.lang;h.dir=ar?"rtl":"ltr";
+ const hs=(location.hash||"#home").slice(1),cur=hs.split("-")[0],at=k=>cur===k||(k==="library"&&(cur==="s"||cur==="i"))?'aria-current="page"':"";
+ const lab=(q,k)=>{$(q).setAttribute("aria-label",t(k));$(q).title=t(k)};
+ $("#skip").textContent=t("skip");$("#bName").textContent=t("name");$("#bTag").textContent=t("tag");$("#lgN").textContent=LN[S.lang];
+ lab("#back","back");lab("#thB","themeT");lab("#ctB","contact");lab("#acB","account");$("#lgB").setAttribute("aria-label",t("prefLang")+": "+LN[S.lang]);
+ $("#back").hidden=hs==="home"||!hs;const pp=people();$("#ctB").hidden=!pp.length;
+ const N=[["home","home","home"],["library","lib","lib"],["search","search","search"]];
+ $("#nav").innerHTML=[...N,...(S.admin?[["admin","admin","gear"]]:[])].map(([r,k,i])=>`<a href="#${r}" ${at(r)}>${ic(i)}${esc(t(k))}</a>`).join("");
+ $("#mnav").innerHTML=N.map(([r,k,i])=>`<a href="#${r}" ${at(r)}>${ic(i)}${esc(t(k))}</a>`).join("")+`<a href="#account" ${at("account")}>${ic("user")}${esc(t("account"))}</a>`+(S.admin?`<a href="#admin" ${at("admin")}>${ic("gear")}${esc(t("admin"))}</a>`:pp.length?`<button type="button" data-pop="contact" aria-haspopup="true" aria-expanded="false">${ic("phone","ico fill")}${esc(t("contact"))}</button>`:"");
+ ticker();
+ $("#foot").innerHTML=`<div class="wrap"><div class="fg"><div><img class="fl" src="logo-sm.webp" alt="" width="240" height="195"><h2>${esc(t("name"))}</h2><p>${esc(t("fdesc"))}</p><p style="margin-top:8px">${esc(t("city"))}</p></div>
+ <div><h2>${esc(t("lib"))}</h2><ul>${secs().map(s=>`<li><a href="#s-${esc(s.id)}">${esc(L(s.name))}</a></li>`).join("")}</ul></div>
+ <div><h2>${esc(t("contact"))}</h2>${pp.map(personRow).join("")||`<p>${esc(t("contactNone"))}</p>`}<ul>${links().map(([l,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join("")}</ul></div></div>
+ <div class="cp"><span>© ${new Date().getFullYear()} ${esc(t("name"))} — ${esc(t("rights"))}</span><span><a href="#privacy">${esc(t("privacy"))}</a><a href="#terms">${esc(t("terms"))}</a></span></div></div>`;
+}
+function ticker(){const key=S.lang+JSON.stringify(liveNews());if(ticker.k===key)return;ticker.k=key;
+ let arr=liveNews().map(n=>L(n.text));$("#tk").hidden=!arr.length;if(!arr.length)return;if(S.lang==="ar")arr.reverse();
+ $("#tkL").textContent=t("newsLbl");$("#tk").title=t("pauseT");const one=arr.map(x=>`<span>${esc(x)}</span>`).join(""),T=$("#tkt");
+ T.innerHTML=one;const w=T.scrollWidth||800,n=Math.max(1,Math.ceil(Math.max(innerWidth,1600)/w));
+ T.innerHTML=one+`<i style="display:contents;font-style:normal" aria-hidden="true">${one.repeat(n*2-1)}</i>`;T.style.setProperty("--dur",Math.round(w*n/45)+"s")}
+function render(force){
+ const hs=(location.hash||"#home").slice(1),[k,...r]=hs.split("-"),id=r.join("-"),same=S.view===hs,y=scrollY;
+ if(same&&!force)return;if(R&&R.speaking)speechSynthesis.cancel();
+ const first=!S.view;S.view=hs;shell();
+ const html={home:vHome,library:vLibrary,s:()=>vSection(id),i:()=>vItem(id),search:()=>vSearch(S.q),account:vAccount,admin:()=>vAdmin(S.admTab),privacy:()=>vText(k),terms:()=>vText(k)}[k]||vNotFound;
+ $("#app").innerHTML=(S.admin?`<div class="editbar"><div class="wrap"><span>${esc(t("editing"))}</span><span class="acts"><button class="btn sm" data-a="dl">${esc(t("dl"))}</button><button class="btn sm" data-a="exit">${esc(t("exit"))}</button></span></div></div>`:"")+html();
+ document.querySelectorAll(".ar").forEach(e=>e.lang="ar");
+ const h1=$("#app h1");document.title=(k==="home"||!h1?"":h1.textContent+" — ")+(k==="home"?t("heroT"):t("name"));
+ R=null;if(k==="i"){const it=S.items.find(x=>x.id===id);if(it&&$("#rd"))startReader(it);else if(it&&$("#pv"))startPdf(it)}
+ if(same)scrollTo(0,y);else{scrollTo(0,0);if(!first)$("#app").focus({preventScroll:true})}
+ if(k==="search"&&!S.q)$("#sq").focus();
+}
+
+/* ---------- القوائم المنبثقة ---------- */
+let popBtn=null;
+const swatches=()=>THEMES.map(x=>`<button type="button" class="sw" data-a="theme" data-v="${x.id}" style="--a:${x.p};--b:${x.dark?x.bg:"#D8C7A5"}" aria-pressed="${S.theme===x.id}" title="${esc(L(x.n))}" aria-label="${esc(L(x.n))}"></button>`).join("");
+function openPop(b){closePop();const P=$("#pop"),k=b.dataset.pop;popBtn=b;b.setAttribute("aria-expanded","true");
+ P.innerHTML=k==="lang"?LANGS.map(l=>`<button type="button" class="li" lang="${l}" data-a="lang" data-v="${l}" aria-pressed="${l===S.lang}">${LN[l]}</button>`).join(""):k==="theme"?`<b>${esc(t("themeT"))}</b><div class="sws">${swatches()}</div>`:`<b>${esc(t("contact"))}</b>${people().map(personRow).join("")}`;
+ P.hidden=false;const r=b.getBoundingClientRect(),low=r.top>innerHeight/2;
+ P.style.left=Math.max(12,Math.min(innerWidth-P.offsetWidth-12,r.left+r.width/2-P.offsetWidth/2))+"px";P.style.top=low?"auto":r.bottom+8+"px";P.style.bottom=low?innerHeight-r.top+8+"px":"auto";
+ const f=P.querySelector("button,a");if(f)f.focus({preventScroll:true})}
+function closePop(back){if(!popBtn)return;$("#pop").hidden=true;popBtn.setAttribute("aria-expanded","false");if(back)popBtn.focus();popBtn=null}
+
+/* ---------- الأحداث ---------- */
+function setLang(l){if(!LANGS.includes(l))return;S.lang=l;store.set("lang",l);closePop();render(1)}
+const lastPage=()=>R.i.pages.length+((R.i.quiz||[]).length?1:0)-1;
+function goPage(n){if(n<0||n>lastPage())return;if(R.speaking){speechSynthesis.cancel();R.speaking=false}R.page=n;drawReader();const el=$("#rd");if(el.getBoundingClientRect().top<0)el.scrollIntoView({block:"start"})}
+const ACT={
+ close:closeModal,lang:b=>setLang(b.dataset.v),theme:b=>{applyTheme(b.dataset.v);store.set("theme",b.dataset.v);closePop();if($("#sws"))$("#sws").innerHTML=swatches()},
+ filter:b=>{const d=b.dataset;S.secF[d.s]={...S.secF[d.s],[d.k]:d.v};render(1)},
+ fav:b=>{const f=new Set(S.prefs.favs),id=b.dataset.i,on=!f.has(id);on?f.add(id):f.delete(id);S.prefs.favs=[...f];store.set("prefs",S.prefs);b.setAttribute("aria-pressed",on);b.querySelector("span").textContent=on?t("favR"):t("favA")},
+ rp:()=>goPage(R.page-1),rn:()=>goPage(R.page+1),rg:b=>goPage(+b.dataset.p),speak:()=>speak(),
+ zi:()=>zoom(.15),zo:()=>zoom(-.15),
+ pp:()=>{R.pdf.n--;drawPdf()},pn:()=>{R.pdf.n++;drawPdf()},pg:b=>{R.pdf.n=+b.dataset.p;drawPdf()},
+ pzi:()=>{R.pdf.z=Math.min(3,R.pdf.z+.25);drawPdf()},pzo:()=>{R.pdf.z=Math.max(.5,R.pdf.z-.25);drawPdf()}};
+const zoom=d=>{R.z=Math.max(.7,Math.min(2,R.z+d));store.set("zoom",R.z);drawReader()};
+const find=(c,id)=>S[c].find(x=>x.id===id);
+const ADM={
+ tab:b=>{S.admTab=b.dataset.v;render(1)},newItem:b=>itemForm(null,b.dataset.s),editItem:b=>itemForm(find("items",b.dataset.i)),delItem:b=>ask(t("sure"),()=>del("items",b.dataset.i)),
+ togItem:b=>{const i=find("items",b.dataset.i);put("items",{...i,published:i.published===false})},
+ newSec:()=>secForm(),editSec:b=>secForm(find("sections",b.dataset.i)),togSec:b=>{const s=find("sections",b.dataset.i);put("sections",{...s,visible:s.visible===false})},
+ delSec:b=>{const n=S.items.filter(i=>i.sectionId===b.dataset.i).length;if(n)return toast(S.lang==="ar"?`انقل مواد القسم أو احذفها أولاً (${n})`:`Move or delete this section's items first (${n})`);ask(t("sure"),()=>del("sections",b.dataset.i))},
+ newNews:()=>newsForm(),editNews:b=>newsForm(find("news",b.dataset.i)),delNews:b=>ask(t("sure"),()=>del("news",b.dataset.i)),togNews:b=>{const n=find("news",b.dataset.i);put("news",{...n,visible:n.visible===false})},
+ dl:download,exit:()=>{location.href=location.pathname},
+ restore:()=>{let d;try{d=JSON.parse($("#rs").value.trim().replace(/^window\.JISR_CONTENT\s*=\s*/,"").replace(/;\s*$/,""))}catch(e){}
+  if(!d||!Array.isArray(d.sections)||!Array.isArray(d.items))return toast(t("invalid"));Object.assign(S,{sections:d.sections,items:d.items,news:d.news||[],settings:d.settings||{}});saved()}};
+document.addEventListener("click",e=>{
+ const p=e.target.closest("[data-pop]");if(p){const was=popBtn===p;closePop();if(!was)openPop(p);return}
+ if(popBtn&&!e.target.closest("#pop")){closePop();return}
+ if(e.target.closest("#skip")){e.preventDefault();$("#app").focus();return}
+ if(e.target.closest("#tk")){$("#tk").classList.toggle("paused");return}
+ const b=e.target.closest("[data-a]");if(b){const f=ACT[b.dataset.a]||(S.admin&&ADM[b.dataset.a]);if(f)f(b);return}
+ // داخل القارئ فقط: لمس مساحة فارغة يخفي القوائم للقراءة بملء الشاشة
+ if(!location.hash.startsWith("#i-")||e.target.closest("a,button,input,label,form,audio,video,.side,.rtool,.ov,footer,header")||String(getSelection()).trim())return;
+ const on=document.body.classList.toggle("imm");if(on&&!store.get("immSeen")){store.set("immSeen",1);toast(t("immHint"))}
+});
+document.addEventListener("change",e=>{const el=e.target;
+ if(el.dataset.a==="admSec"){S.admSec=el.value;render(1)}
+ if(R&&/^q\d+$/.test(el.name||"")){R.ans=R.ans||{};R.ans[+el.name.slice(1)]=+el.value;R.checked=false}});
+document.addEventListener("submit",e=>{const f=e.target;
+ if(f.id==="ss"){e.preventDefault();S.q=$("#sq").value;render(1)}
+ if(f.id==="rf"){e.preventDefault();R.q=$("#rq").value.trim();R.found=R.q?R.i.pages.map((p,n)=>norm(p.h+" "+p.t).includes(norm(R.q))?n:-1).filter(n=>n>=0):[];drawReader()}
+ if(f.id==="pf"){e.preventDefault();searchPdf($("#pq").value.trim())}
+ if(f.id==="qz"){e.preventDefault();R.score=R.i.quiz.filter((q,n)=>(R.ans||{})[n]===q.a).length;R.checked=true;drawReader();$("#say").textContent=`${t("score")}: ${R.score} / ${R.i.quiz.length}`}
+ if(f.id==="setF"&&S.admin){e.preventDefault();const fd=new FormData(f),c={},g=k=>String(fd.get(k)||"").trim();
+  c.contacts=[0,1,2,3,4].map(n=>({ar:g("ca"+n),lat:g("cl"+n),phone:g("cp"+n)})).filter(x=>x.ar||x.lat||x.phone);
+  const U=["radio","apk","ios","website","youtube","telegram","instagram","x","facebook"];[...U,"email","phone","whatsapp"].forEach(k=>{if(g(k))c[k]=g(k)});c.about=pickL(fd,"about");
+  const bad=U.find(k=>c[k]&&!safeUrl(c[k]));if(bad)return toast(t("invalid")+": "+bad);put("site",c)}});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){if(popBtn)closePop(true);else if($("#ov").innerHTML)closeModal();else document.body.classList.remove("imm")}
+ if(!R)return;
+ if(e.target.id==="rgo"&&e.key==="Enter")return goPage(+e.target.value-1);
+ if(e.target.id==="pgo"&&e.key==="Enter"){const n=+e.target.value;if(n>=1&&n<=R.pdf.doc.numPages){R.pdf.n=n;drawPdf()}return}
+ if(!R.pdf&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&(e.key==="ArrowLeft"||e.key==="ArrowRight"))goPage(R.page+((e.key==="ArrowLeft")===(S.lang==="ar")?1:-1))});
+$("#back").addEventListener("click",()=>{const [k,...r]=location.hash.slice(1).split("-"),it=k==="i"&&find("items",r.join("-"));location.hash=it?"s-"+it.sectionId:k==="s"?"library":"home"});
+addEventListener("hashchange",()=>{closePop();closeModal();document.body.classList.remove("imm");render()});
+new ResizeObserver(()=>document.documentElement.style.setProperty("--hh",$(".top").offsetHeight+"px")).observe($(".top"));
+
+/* ---------- ألوان المنصة ---------- */
+const LT={bg:"#ffffff",alt:"#f7f1e4",card:"#ffffff",ink:"#2c211b",soft:"#6a584b",line:"#e3d8c2"};
+const THEMES=[
+ {id:"navy",g:"main",n:{ar:"الأزرق الملكي",en:"Royal blue",ru:"Королевский синий",fr:"Bleu royal",uz:"Qirollik koʻki"},p:"#0B2559",pd:"#081B45",pdd:"#0A1F4D",...LT},
+ {id:"crimson",g:"main",n:{ar:"الأحمر الملكي",en:"Royal red",ru:"Королевский красный",fr:"Rouge royal",uz:"Qirollik qizili"},p:"#990000",pd:"#7a0000",pdd:"#5a0000",...LT},
+ {id:"emerald",g:"main",n:{ar:"الأخضر الملكي",en:"Royal green",ru:"Королевский зелёный",fr:"Vert royal",uz:"Qirollik yashili"},p:"#14532D",pd:"#0F3F22",pdd:"#0A2A17",...LT},
+ {id:"darkgreen",g:"main",n:{ar:"الأخضر الملكي الغامق",en:"Dark royal green",ru:"Тёмный королевский зелёный",fr:"Vert royal foncé",uz:"Toʻq qirollik yashili"},p:"#0A3A1F",pd:"#072B17",pdd:"#041C0F",...LT},
+ {id:"burgundy",g:"intl",n:{ar:"العنّابي",en:"Burgundy",ru:"Бордовый",fr:"Bourgogne",uz:"Toʻq qizil"},p:"#800020",pd:"#640019",pdd:"#420010",...LT},
+ {id:"purple",g:"intl",n:{ar:"البنفسجي الإمبراطوري",en:"Imperial purple",ru:"Императорский пурпур",fr:"Pourpre impérial",uz:"Imperator binafshasi"},p:"#4B2A7B",pd:"#3A2060",pdd:"#261540",...LT},
+ {id:"turquoise",g:"intl",n:{ar:"الفيروزي العثماني",en:"Ottoman turquoise",ru:"Османская бирюза",fr:"Turquoise ottoman",uz:"Usmonli feruzasi"},p:"#00666E",pd:"#004F55",pdd:"#003438",...LT},
+ {id:"cerulean",g:"intl",n:{ar:"الأزرق السماوي",en:"Cerulean",ru:"Лазурный",fr:"Bleu céruléen",uz:"Moviy"},p:"#005A8C",pd:"#00466D",pdd:"#002E48",...LT},
+ {id:"copper",g:"intl",n:{ar:"النحاسي",en:"Copper",ru:"Медный",fr:"Cuivre",uz:"Mis rang"},p:"#8A4528",pd:"#6C361F",pdd:"#472414",...LT},
+ {id:"slate",g:"intl",n:{ar:"الرمادي الأردوازي",en:"Slate grey",ru:"Сланцевый серый",fr:"Gris ardoise",uz:"Shifer kulrangi"},p:"#334155",pd:"#273242",pdd:"#1A212C",...LT},
+ {id:"night",g:"dark",dark:1,n:{ar:"الليلي",en:"Midnight",ru:"Полночь",fr:"Minuit",uz:"Tun"},p:"#1E3A8A",pd:"#152B66",pdd:"#0A1F4D",bg:"#0B1120",surf:"#111A2E",card:"#17223B",ink:"#E5E7EB",soft:"#A3AEC2",line:"#33415E"},
+ {id:"onyx",g:"dark",dark:1,n:{ar:"الأسود الأنيق",en:"Onyx",ru:"Оникс",fr:"Onyx",uz:"Oniks"},p:"#1F1F1F",pd:"#141414",pdd:"#0A0A0A",bg:"#121212",surf:"#1A1A1A",card:"#232323",ink:"#EDEDED",soft:"#A8A8A8",line:"#3A3A3A"}];
+function applyTheme(id){const th=THEMES.find(x=>x.id===id)||THEMES[0],r=document.documentElement;S.theme=th.id;
+ const set={"--pri":th.p,"--pri-d":th.pd,"--pri-dd":th.pdd,"--bg":th.bg,"--alt":th.alt||th.surf,"--card":th.card,"--ink":th.ink,"--soft":th.soft,"--line":th.line,"--head":th.dark?"#e8c66a":th.p};
+ for(const k in set)r.style.setProperty(k,set[k]);r.style.colorScheme=th.dark?"dark":"light";$("meta[name=theme-color]").content=th.p}
+
+/* ---------- البدء ---------- */
+S.lang=store.get("lang")||(navigator.language||"ar").slice(0,2);if(!LANGS.includes(S.lang))S.lang="en";
+const pf=store.get("prefs");if(pf&&Array.isArray(pf.favs))S.prefs={favs:pf.favs};
+if(new URLSearchParams(location.search).has("edit")){S.admin=true;const d=store.get("draft");if(d&&Array.isArray(d.items))Object.assign(S,d)}
+S.items.forEach(i=>{const p=store.get("p_"+i.id);if(p)S.prog[i.id]=p});
+applyTheme(store.get("theme")||"navy");
+render(1);
+document.fonts&&document.fonts.ready.then(()=>{ticker.k="";ticker()});
+}

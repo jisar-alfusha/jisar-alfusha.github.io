@@ -1,0 +1,448 @@
+window.JISR_CONTENT = {
+ "sections": [
+  {
+   "id": "prep",
+   "icon": "book",
+   "order": 1,
+   "visible": true,
+   "name": {
+    "ar": "الكتب التمهيدية التفاعلية",
+    "en": "Preparatory Interactive Books",
+    "ru": "Подготовительные интерактивные книги",
+    "fr": "Livres préparatoires interactifs",
+    "uz": "Tayyorlov interaktiv kitoblari"
+   },
+   "desc": {
+    "ar": "كتب المرحلة التمهيدية مقسمة إلى مستويات ووحدات ودروس، مع الصوت والتمارين وحفظ التقدم.",
+    "en": "Preparatory-stage books by level, unit and lesson, with audio, exercises and saved progress.",
+    "ru": "Книги подготовительного этапа по уровням, разделам и урокам — с аудио, упражнениями и сохранением прогресса.",
+    "fr": "Livres de l'étape préparatoire par niveau, unité et leçon, avec audio, exercices et suivi de progression.",
+    "uz": "Tayyorlov bosqichi kitoblari daraja, boʻlim va darslar boʻyicha — audio, mashqlar va natijani saqlash bilan."
+   }
+  },
+  {
+   "id": "series",
+   "icon": "series",
+   "order": 2,
+   "visible": true,
+   "name": {
+    "ar": "سلسلة العربية بين يديك التفاعلية",
+    "en": "Arabic Between Your Hands Interactive Series",
+    "ru": "Интерактивная серия «Арабский язык перед тобой»",
+    "fr": "Série interactive « L'arabe entre tes mains »",
+    "uz": "«Arab tili qoʻllaringizda» interaktiv turkumi"
+   },
+   "desc": {
+    "ar": "جميع المستويات والأجزاء: كتاب الطالب وكتاب التدريبات والصوتيات والأنشطة والاختبارات والمراجعة.",
+    "en": "All levels and parts: student book, workbook, audio, activities, tests and review.",
+    "ru": "Все уровни и части: учебник, рабочая тетрадь, аудио, задания, тесты и повторение.",
+    "fr": "Tous les niveaux et volumes : livre de l'élève, cahier d'exercices, audio, activités, tests et révision.",
+    "uz": "Barcha daraja va qismlar: oʻquvchi kitobi, mashq daftari, audio, faoliyatlar, testlar va takrorlash."
+   }
+  },
+  {
+   "id": "ajurrumiyyah",
+   "icon": "tree",
+   "order": 3,
+   "visible": true,
+   "name": {
+    "ar": "شجرة النحو (الآجرومية)",
+    "en": "The Grammar Tree (Al-Ājurrūmiyyah)",
+    "ru": "Дерево грамматики (Аль-Аджуррумия)",
+    "fr": "L'arbre de la grammaire (Al-Ājurrūmiyya)",
+    "uz": "Nahv daraxti (Ojurrumiya)"
+   },
+   "desc": {
+    "ar": "متن الآجرومية في النحو مشروحاً على هيئة شجرة: الأبواب وفروعها والأمثلة والتدريبات.",
+    "en": "The Ājurrūmiyyah grammar text explained as a tree: chapters and their branches, examples and exercises.",
+    "ru": "Грамматический трактат «Аль-Аджуррумия» в виде дерева: главы и их ветви, примеры и упражнения.",
+    "fr": "Le traité de grammaire Al-Ājurrūmiyya expliqué sous forme d'arbre : chapitres, branches, exemples et exercices.",
+    "uz": "«Ojurrumiya» nahv matni daraxt shaklida sharhlangan: boblar, ularning shoxlari, misollar va mashqlar."
+   }
+  },
+  {
+   "id": "callig",
+   "icon": "pen",
+   "order": 4,
+   "visible": true,
+   "name": {
+    "ar": "الخط العربي",
+    "en": "Arabic Calligraphy",
+    "ru": "Арабская каллиграфия",
+    "fr": "Calligraphie arabe",
+    "uz": "Arab xattotligi"
+   },
+   "desc": {
+    "ar": "النسخ والرقعة والثلث وسائر الخطوط: قواعد الحروف والدروس المصورة والنماذج والتدريبات وأعمال الطلاب.",
+    "en": "Naskh, Ruqʿah, Thuluth and more: letter rules, video lessons, models, practice and student work.",
+    "ru": "Насх, рука, сулюс и другие почерки: правила букв, видеоуроки, образцы, практика и работы студентов.",
+    "fr": "Naskh, Ruqʿa, Thuluth et autres styles : règles des lettres, leçons vidéo, modèles, exercices et travaux d'élèves.",
+    "uz": "Nasx, ruqʼa, suls va boshqa xatlar: harf qoidalari, video darslar, namunalar, mashqlar va talabalar ishlari."
+   }
+  },
+  {
+   "id": "quran",
+   "icon": "quran",
+   "order": 5,
+   "visible": true,
+   "name": {
+    "ar": "القرآن الكريم والتجويد وعلومه",
+    "en": "Quran, Tajweed and Quranic Studies",
+    "ru": "Коран, таджвид и коранические науки",
+    "fr": "Coran, tajwid et sciences coraniques",
+    "uz": "Qurʼoni Karim, tajvid va Qurʼon ilmlari"
+   },
+   "desc": {
+    "ar": "المصحف الشريف والتلاوات وأحكام التجويد ومخارج الحروف وصفاتها والتطبيقات واختبارات التلاوة وعلوم القرآن.",
+    "en": "The Mushaf and recitations, tajweed rules, articulation and qualities of letters, practice, recitation tests and Quranic sciences.",
+    "ru": "Мусхаф и чтения, правила таджвида, артикуляция и свойства букв, практика, проверка чтения и коранические науки.",
+    "fr": "Le Mushaf et les récitations, règles du tajwid, articulation et attributs des lettres, pratique, tests de récitation et sciences coraniques.",
+    "uz": "Mushaf va tilovatlar, tajvid qoidalari, harflarning maxraj va sifatlari, amaliyot, tilovat sinovlari va Qurʼon ilmlari."
+   }
+  },
+  {
+   "id": "grammar",
+   "icon": "tree",
+   "order": 6,
+   "visible": true,
+   "name": {
+    "ar": "النحو والصرف",
+    "en": "Arabic Grammar and Morphology",
+    "ru": "Грамматика и морфология",
+    "fr": "Grammaire et morphologie",
+    "uz": "Nahv va sarf"
+   },
+   "desc": {
+    "ar": "النحو والصرف والإعراب والتصريف بالأمثلة والخرائط الذهنية والجداول والاختبارات، ومنها سلسلة عائلات النحو.",
+    "en": "Syntax, morphology, iʿrab and conjugation with examples, mind maps, tables and quizzes — including the Grammar Families series.",
+    "ru": "Синтаксис, морфология, иʿраб и спряжение с примерами, ментальными картами, таблицами и тестами — включая серию «Семьи грамматики».",
+    "fr": "Syntaxe, morphologie, iʿrab et conjugaison avec exemples, cartes mentales, tableaux et quiz — dont la série « Familles de la grammaire ».",
+    "uz": "Nahv, sarf, eʼrob va tasrif — misollar, aqliy xaritalar, jadvallar va testlar bilan, jumladan «Nahv oilalari» turkumi."
+   }
+  },
+  {
+   "id": "academic",
+   "icon": "columns",
+   "order": 7,
+   "visible": true,
+   "name": {
+    "ar": "المكتبة العلمية والمراجع",
+    "en": "Academic Library and References",
+    "ru": "Научная библиотека и справочники",
+    "fr": "Bibliothèque académique et références",
+    "uz": "Ilmiy kutubxona va manbalar"
+   },
+   "desc": {
+    "ar": "الكتب العلمية والمعاجم العربية والمراجع اللغوية ومصادر البحث والكتب المساعدة للطلاب والمعلمين.",
+    "en": "Scholarly books, Arabic dictionaries, linguistic references, research sources and aids for students and teachers.",
+    "ru": "Научные книги, арабские словари, лингвистические справочники, источники для исследований и пособия для студентов и преподавателей.",
+    "fr": "Ouvrages savants, dictionnaires arabes, références linguistiques, sources de recherche et aides pour élèves et enseignants.",
+    "uz": "Ilmiy kitoblar, arab lugʻatlari, til manbalari, tadqiqot manbalari va talaba hamda oʻqituvchilar uchun qoʻllanmalar."
+   }
+  }
+ ],
+ "items": [
+  {
+   "id": "ab11",
+   "sectionId": "series",
+   "type": "link",
+   "published": true,
+   "order": 1,
+   "series": "العربية بين يديك",
+   "bookNo": 1,
+   "partNo": 1,
+   "locked": false,
+   "title": "العربية بين يديك: الكتاب الأول – الجزء الأول",
+   "alt": "Arabic Between Your Hands — Book 1, Part 1",
+   "author": "عبد الرحمن الفوزان وآخرون",
+   "level": "الكتاب الأول",
+   "part": "الجزء الأول",
+   "unit": "",
+   "lesson": "",
+   "url": "",
+   "cover": "",
+   "audio": "",
+   "desc": {},
+   "ts": 1797254515010
+  },
+  {
+   "id": "ab12",
+   "sectionId": "series",
+   "type": "link",
+   "published": true,
+   "order": 2,
+   "series": "العربية بين يديك",
+   "bookNo": 1,
+   "partNo": 2,
+   "locked": false,
+   "title": "العربية بين يديك: الكتاب الأول – الجزء الثاني",
+   "alt": "Arabic Between Your Hands — Book 1, Part 2",
+   "author": "عبد الرحمن الفوزان وآخرون",
+   "level": "الكتاب الأول",
+   "part": "الجزء الثاني",
+   "unit": "",
+   "lesson": "",
+   "url": "",
+   "cover": "",
+   "audio": "",
+   "desc": {},
+   "ts": 1797254515011
+  },
+  {
+   "id": "ab21",
+   "sectionId": "series",
+   "type": "link",
+   "published": true,
+   "order": 3,
+   "series": "العربية بين يديك",
+   "bookNo": 2,
+   "partNo": 1,
+   "locked": true,
+   "title": "العربية بين يديك: الكتاب الثاني – الجزء الأول",
+   "alt": "Arabic Between Your Hands — Book 2, Part 1",
+   "author": "عبد الرحمن الفوزان وآخرون",
+   "level": "الكتاب الثاني",
+   "part": "الجزء الأول",
+   "unit": "",
+   "lesson": "",
+   "url": "https://jisr-book2-part1.pages.dev/",
+   "cover": "",
+   "audio": "",
+   "desc": {
+    "ar": "كتاب الطالب الثاني – الجزء الأول، بنسخة تفاعلية محمية برمز دخول.",
+    "en": "Student Book 2, Part 1 — interactive edition protected by an access code.",
+    "ru": "Учебник 2, часть 1 — интерактивное издание, защищённое кодом доступа.",
+    "fr": "Livre de l'élève 2, partie 1 — édition interactive protégée par un code d'accès.",
+    "uz": "Oʻquvchi kitobi 2, 1-qism — kirish kodi bilan himoyalangan interaktiv nashr."
+   },
+   "ts": 1797254515012
+  },
+  {
+   "id": "ab22",
+   "sectionId": "series",
+   "type": "link",
+   "published": true,
+   "order": 4,
+   "series": "العربية بين يديك",
+   "bookNo": 2,
+   "partNo": 2,
+   "locked": false,
+   "title": "العربية بين يديك: الكتاب الثاني – الجزء الثاني",
+   "alt": "Arabic Between Your Hands — Book 2, Part 2",
+   "author": "عبد الرحمن الفوزان وآخرون",
+   "level": "الكتاب الثاني",
+   "part": "الجزء الثاني",
+   "unit": "",
+   "lesson": "",
+   "url": "",
+   "cover": "",
+   "audio": "",
+   "desc": {},
+   "ts": 1797254515013
+  },
+  {
+   "id": "ab31",
+   "sectionId": "series",
+   "type": "link",
+   "published": true,
+   "order": 5,
+   "series": "العربية بين يديك",
+   "bookNo": 3,
+   "partNo": 1,
+   "locked": false,
+   "title": "العربية بين يديك: الكتاب الثالث – الجزء الأول",
+   "alt": "Arabic Between Your Hands — Book 3, Part 1",
+   "author": "عبد الرحمن الفوزان وآخرون",
+   "level": "الكتاب الثالث",
+   "part": "الجزء الأول",
+   "unit": "",
+   "lesson": "",
+   "url": "",
+   "cover": "",
+   "audio": "",
+   "desc": {},
+   "ts": 1797254515014
+  },
+  {
+   "id": "ab32",
+   "sectionId": "series",
+   "type": "link",
+   "published": true,
+   "order": 6,
+   "series": "العربية بين يديك",
+   "bookNo": 3,
+   "partNo": 2,
+   "locked": false,
+   "title": "العربية بين يديك: الكتاب الثالث – الجزء الثاني",
+   "alt": "Arabic Between Your Hands — Book 3, Part 2",
+   "author": "عبد الرحمن الفوزان وآخرون",
+   "level": "الكتاب الثالث",
+   "part": "الجزء الثاني",
+   "unit": "",
+   "lesson": "",
+   "url": "",
+   "cover": "",
+   "audio": "",
+   "desc": {},
+   "ts": 1797254515015
+  },
+  {
+   "id": "ab41",
+   "sectionId": "series",
+   "type": "link",
+   "published": true,
+   "order": 7,
+   "series": "العربية بين يديك",
+   "bookNo": 4,
+   "partNo": 1,
+   "locked": false,
+   "title": "العربية بين يديك: الكتاب الرابع – الجزء الأول",
+   "alt": "Arabic Between Your Hands — Book 4, Part 1",
+   "author": "عبد الرحمن الفوزان وآخرون",
+   "level": "الكتاب الرابع",
+   "part": "الجزء الأول",
+   "unit": "",
+   "lesson": "",
+   "url": "",
+   "cover": "",
+   "audio": "",
+   "desc": {},
+   "ts": 1797254515016
+  },
+  {
+   "id": "ab42",
+   "sectionId": "series",
+   "type": "link",
+   "published": true,
+   "order": 8,
+   "series": "العربية بين يديك",
+   "bookNo": 4,
+   "partNo": 2,
+   "locked": false,
+   "title": "العربية بين يديك: الكتاب الرابع – الجزء الثاني",
+   "alt": "Arabic Between Your Hands — Book 4, Part 2",
+   "author": "عبد الرحمن الفوزان وآخرون",
+   "level": "الكتاب الرابع",
+   "part": "الجزء الثاني",
+   "unit": "",
+   "lesson": "",
+   "url": "",
+   "cover": "",
+   "audio": "",
+   "desc": {},
+   "ts": 1797254515017
+  },
+  {
+   "id": "demo1",
+   "sectionId": "prep",
+   "type": "interactive",
+   "published": true,
+   "sample": true,
+   "order": 1,
+   "title": "درس نموذجي: التحية والتعارف",
+   "alt": "Sample lesson: Greetings and introductions",
+   "author": "معهد جسر الفصحى",
+   "level": "المستوى التمهيدي ١",
+   "part": "",
+   "unit": "الوحدة ١",
+   "lesson": "الدرس ١",
+   "ts": 1,
+   "desc": {
+    "ar": "درس قصير يعرض طريقة عمل القارئ التفاعلي: الصفحات والاستماع والتمارين وحفظ التقدم.",
+    "en": "A short lesson showing how the interactive reader works: pages, listening, exercises and saved progress.",
+    "ru": "Короткий урок, показывающий работу интерактивной читалки: страницы, прослушивание, упражнения и сохранение прогресса.",
+    "fr": "Une courte leçon qui montre le fonctionnement du lecteur interactif : pages, écoute, exercices et progression.",
+    "uz": "Interaktiv oʻqish vositasining ishlashini koʻrsatuvchi qisqa dars: sahifalar, tinglash, mashqlar va natijani saqlash."
+   },
+   "pages": [
+    {
+     "h": "التَّحِيَّةُ",
+     "t": "السَّلامُ عَلَيْكُمْ.\nوَعَلَيْكُمُ السَّلامُ.\nصَباحُ الخَيْرِ.\nصَباحُ النُّورِ."
+    },
+    {
+     "h": "التَّعارُفُ",
+     "t": "ما اسْمُكَ؟\nاسْمِي أَحْمَدُ.\nمِنْ أَيْنَ أَنْتَ؟\nأَنا مِنَ المَدِينَةِ المُنَوَّرَةِ."
+    },
+    {
+     "h": "الوَداعُ",
+     "t": "مَعَ السَّلامَةِ.\nفِي أَمانِ اللهِ.\nإِلَى اللِّقاءِ."
+    }
+   ],
+   "quiz": [
+    {
+     "q": "بِمَ تَرُدُّ عَلَى: السَّلامُ عَلَيْكُمْ؟",
+     "o": [
+      "وَعَلَيْكُمُ السَّلامُ",
+      "صَباحُ النُّورِ",
+      "مَعَ السَّلامَةِ"
+     ],
+     "a": 0
+    },
+    {
+     "q": "ما رَدُّ: صَباحُ الخَيْرِ؟",
+     "o": [
+      "إِلَى اللِّقاءِ",
+      "صَباحُ النُّورِ",
+      "اسْمِي أَحْمَدُ"
+     ],
+     "a": 1
+    },
+    {
+     "q": "أَيُّ عِبارَةٍ تُقالُ عِنْدَ الوَداعِ؟",
+     "o": [
+      "ما اسْمُكَ؟",
+      "مِنْ أَيْنَ أَنْتَ؟",
+      "مَعَ السَّلامَةِ"
+     ],
+     "a": 2
+    }
+   ]
+  }
+ ],
+ "news": [
+  {
+   "id": "n1",
+   "order": 1,
+   "visible": true,
+   "text": {
+    "ar": "مرحباً بكم في منصة جسر الفصحى التعليمية العالمية",
+    "en": "Welcome to the Jisr Al-Fusha Global Learning Platform",
+    "ru": "Добро пожаловать на глобальную учебную платформу «Джиср аль-Фусха»",
+    "fr": "Bienvenue sur la plateforme mondiale d'apprentissage Jisr Al-Fusha",
+    "uz": "Jisr al-Fusho global taʼlim platformasiga xush kelibsiz"
+   }
+  },
+  {
+   "id": "n2",
+   "order": 2,
+   "visible": true,
+   "text": {
+    "ar": "تُضاف الكتب والمناهج إلى أقسام المكتبة تباعاً",
+    "en": "Books and curricula are being added to the library sections step by step",
+    "ru": "Книги и программы постепенно добавляются в разделы библиотеки",
+    "fr": "Les livres et programmes sont ajoutés progressivement aux sections de la bibliothèque",
+    "uz": "Kitoblar va dasturlar kutubxona boʻlimlariga bosqichma-bosqich qoʻshilmoqda"
+   }
+  }
+ ],
+ "settings": {
+  "radio": "https://jisr-alfusha-radio.pages.dev/",
+  "contacts": [
+   {
+    "ar": "أ. عفاف المندوه",
+    "lat": "Ms. Afaf Al-Mandouh",
+    "phone": "+966534935765"
+   },
+   {
+    "ar": "د. محمد عادل",
+    "lat": "Dr. Mohamed Adel",
+    "phone": "+966593678120"
+   },
+   {
+    "ar": "د. عابد السبكي",
+    "lat": "Dr. Abed Al-Subki",
+    "phone": "+966572374677"
+   }
+  ]
+ }
+};
