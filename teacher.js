@@ -3,6 +3,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const S={user:null,admin:false,prof:undefined,index:[],mine:[],pending:[],users:[],apps:[],tab:"",auth:"login",err:""};
 let subs=[],run=0;
+const BOSS=document.body.dataset.role==="admin"; // صفحة admin.html: عنوانها للمشرف العام، والصلاحية نفسها في firestore.rules
 const KIND={add:"إضافة",edit:"تعديل",delete:"حذف"},STAT={pending:"بانتظار الموافقة",approved:"تمت الموافقة",rejected:"مرفوض"};
 const USTAT={pending:"بانتظار الموافقة",active:"مفعّل",blocked:"موقوف"};
 const MSG={"auth/invalid-credential":"البريد أو كلمة المرور غير صحيحة.","auth/wrong-password":"البريد أو كلمة المرور غير صحيحة.","auth/user-not-found":"البريد أو كلمة المرور غير صحيحة.","auth/email-already-in-use":"لهذا البريد حساب سابق. سجّل الدخول، أو استعد كلمة المرور.","auth/invalid-email":"اكتب البريد الإلكتروني كاملًا، مثل name@gmail.com.","auth/weak-password":"اختر كلمة مرور أقوى، من 8 أحرف على الأقل.","auth/password-does-not-meet-requirements":"اختر كلمة مرور أقوى، من 8 أحرف على الأقل.","auth/too-many-requests":"محاولات كثيرة متتالية. انتظر دقائق ثم حاول مجددًا.","auth/network-request-failed":"تعذّر الاتصال. تحقق من الإنترنت ثم حاول مجددًا.","auth/user-disabled":"هذا الحساب موقوف. تواصل مع المشرف العام.","permission-denied":"لا يملك حسابك صلاحية هذه العملية.","unavailable":"تعذّر الاتصال. تحقق من الإنترنت ثم حاول مجددًا.","gone":"عولج هذا الطلب أو سُحب من قبل.","novideo":"لم يعد هذا الفيديو موجودًا على المنصة.","nofile":"هذا الملف غير موجود أو ناقص.","full":"امتلأت قائمة الفيديوهات. احذف فيديوهات قديمة أولًا."};
@@ -26,7 +27,7 @@ fb.onUser(start);
 async function start(u){
  if(S.reg)return;
  const n=++run;subs.forEach(f=>f());subs=[];Object.assign(S,{user:u,admin:false,prof:undefined,index:[],mine:[],pending:[],users:[],apps:[],tab:"",err:""});closeModal();
- $("#out").hidden=!u;if(!u)return draw();
+ $("#out").hidden=!u;if(!u)return draw();S.auth="login";
  $("#app").innerHTML=`<p class="muted">جارٍ التحميل…</p>`;
  const bad=e=>{if(n!==run||!fb.me())return;S.err=errText(e);draw()};
  const on=k=>v=>{if(n===run){S[k]=v;draw()}};
@@ -41,12 +42,12 @@ async function start(u){
 const card=(h,b)=>`<section class="panel tcard"><h1>${h}</h1>${b}</section>`;
 const field=(l,a,h="")=>`<label>${l}<input ${a}>${h?`<span class="hint">${h}</span>`:""}</label>`;
 function vAuth(){const r=S.auth==="register",f=S.auth==="reset";
- return card(r?"حساب معلم جديد":f?"استعادة كلمة المرور":"دخول المعلمين",
- `<form class="fm one" id="${S.auth}F">${r?field("الاسم كما يظهر للطلاب",`name="name" required minlength="2" maxlength="80" autocomplete="name"`):""}
+ return card(r?"طلب حساب معلم":f?"استعادة كلمة المرور":BOSS?"دخول المشرف العام":"دخول المعلمين",
+ `${r?`<p class="notice">يصل طلبك إلى المشرف العام، ولا تستطيع الدخول بصفتك معلمًا إلا بعد موافقته.</p>`:""}<form class="fm one" id="${S.auth}F">${r?field("الاسم كما يظهر للطلاب",`name="name" required minlength="2" maxlength="80" autocomplete="name"`):""}
  ${field("البريد الإلكتروني",`name="email" type="email" required dir="ltr" autocomplete="username"`)}
  ${f?"":field("كلمة المرور",`name="pass" type="password" required minlength="${r?8:1}" dir="ltr" autocomplete="${r?"new-password":"current-password"}"`,r?"8 أحرف على الأقل. لا تستعمل كلمة مرور بريدك.":"")}
- <p class="ferr" role="alert"></p><button class="btn">${r?"إنشاء الحساب":f?"إرسال رابط الاستعادة":"دخول"}</button></form>
- <div class="acts tl">${S.auth==="login"?`<button class="lk2" data-a="auth" data-v="register">إنشاء حساب معلم</button><button class="lk2" data-a="auth" data-v="reset">نسيت كلمة المرور</button>`:`<button class="lk2" data-a="auth" data-v="login">لدي حساب</button>`}</div>`)}
+ <p class="ferr" role="alert"></p><button class="btn">${r?"إرسال الطلب":f?"إرسال رابط الاستعادة":"دخول"}</button></form>
+ <div class="acts tl">${S.auth==="login"?`${BOSS?"":`<button class="lk2" data-a="auth" data-v="register">طلب حساب معلم</button>`}<button class="lk2" data-a="auth" data-v="reset">نسيت كلمة المرور</button>`:`<button class="lk2" data-a="auth" data-v="login">لدي حساب</button>`}</div>`)}
 const vWait=()=>card("حسابك بانتظار الموافقة",`<p>وصل طلبك إلى المشرف العام. تفتح لك هذه الصفحة تلقائيًا بعد الموافقة، ثم تستطيع إضافة الفيديوهات.</p>`);
 const vBlocked=()=>card("الحساب موقوف",`<p>لا يستطيع هذا الحساب إضافة الفيديوهات الآن. تواصل مع المشرف العام.</p>`);
 
@@ -76,7 +77,7 @@ function vAdmin(){S.tab=S.tab||"pending";const U=[...S.users].sort((a,b)=>(a.sta
  (S.tab==="pending"?(P.length?`<div class="vrs">${P.map(r=>row(r,`<span class="tag ${r.kind==="delete"?"red":"gold"}">طلب ${KIND[r.kind]}</span>${qTag(quizOf(r).length)}`,btn("review",r.id,"مراجعة","")+btn("reject",r.id,"رفض"))).join("")}</div>`:empty("لا توجد طلبات بانتظارك."))
  :S.tab==="student"||S.tab==="teacher"?vApps(S.tab)
  :S.tab==="videos"?(S.index.length?`<div class="vrs">${S.index.map(v=>row(v,qTag(v.qn),btn("edit",v.id,"تعديل")+btn("del",v.id,"حذف"))).join("")}</div>`:empty("لا توجد فيديوهات منشورة بعد."))
- :(U.length?`${nu?`<p class="notice" style="margin-bottom:14px">فعّل من تعرفه فقط. تأكد من المعلم بنفسك، عبر واتساب مثلًا، أنه هو من أنشأ الحساب.</p>`:""}<div class="res">${U.map(u=>`<div class="ri ur"><div><b>${esc(u.name)}</b><small dir="ltr">${esc(u.email)}</small></div><span class="tag ${u.status==="pending"?"gold":u.status==="blocked"?"red":""}">${USTAT[u.status]||""}</span><div class="acts">${u.status==="active"?btn("block",u.id,"إيقاف"):btn("activate",u.id,"تفعيل","")}${u.status==="pending"?btn("dropUser",u.id,"رفض"):""}</div></div>`).join("")}</div>`:empty("لم يسجّل أي معلم بعد. أرسل إليهم رابط هذه الصفحة ليُنشئوا حساباتهم.")))}
+ :(U.length?`${nu?`<p class="notice" style="margin-bottom:14px">اقبل من تعرفه فقط. تأكد من المعلم بنفسك، عبر واتساب مثلًا، أنه هو من أنشأ الحساب.</p>`:""}<div class="res">${U.map(u=>`<div class="ri ur"><div><b>${esc(u.name)}</b><small dir="ltr">${esc(u.email)}</small></div><span class="tag ${u.status==="pending"?"gold":u.status==="blocked"?"red":""}">${USTAT[u.status]||""}</span><div class="acts">${u.status==="active"?btn("block",u.id,"إيقاف"):btn("activate",u.id,u.status==="pending"?"قبول":"تفعيل","")}${u.status==="pending"?btn("dropUser",u.id,"رفض"):""}</div></div>`).join("")}</div>`:empty("لم يسجّل أي معلم بعد. أرسل إليهم رابط هذه الصفحة ليُنشئوا حساباتهم.")))}
 function draw(){const u=S.user,y=scrollY;
  $("#app").innerHTML=S.err?card("تعذّر فتح اللوحة",`<p>${esc(S.err)}</p><button class="btn" data-a="reload">إعادة المحاولة</button>`):!u?vAuth():S.admin?vAdmin():S.prof===undefined?`<p class="muted">جارٍ التحميل…</p>`:S.prof===null?vName():S.prof.status==="active"?vTeacher():S.prof.status==="blocked"?vBlocked():vWait();
  scrollTo(0,y)}
