@@ -327,6 +327,7 @@ footer{background:var(--pri-dd);color:#d5dae6;font-size:15px}
 .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:40px;padding-block:52px 36px}
 footer h2{font-size:20px;color:#fff;margin-bottom:14px}
 footer ul{list-style:none;padding:0}
+.soc{display:flex;gap:10px;margin-top:14px}.soc a{text-decoration:none}footer .soc .cc{background:rgba(255,255,255,.12)}footer .soc .cc:hover{background:var(--gold);color:#1b1404;filter:none}.pop .soc{padding:10px;margin:6px 0 0;border-top:1px solid var(--line)}
 footer li a{text-decoration:none;display:inline-flex;align-items:center;min-height:38px}
 footer li a:hover{color:var(--gold)}
 footer .fl{height:78px;width:auto;background:#fff;padding:6px 10px;border-radius:10px;margin-bottom:16px}
