@@ -1,7 +1,7 @@
 import * as fb from "./fb.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const S={user:null,admin:false,prof:undefined,index:[],mine:[],pending:[],users:[],apps:[],tab:"",auth:"login",err:""};
+const S={user:null,admin:false,prof:undefined,index:[],mine:[],pending:[],users:[],members:[],apps:[],tab:"",auth:"login",err:""};
 let subs=[],run=0;
 const BOSS=document.body.dataset.role==="admin"; // صفحة admin.html: عنوانها للمشرف العام، والصلاحية نفسها في firestore.rules
 const KIND={add:"إضافة",edit:"تعديل",delete:"حذف"},STAT={pending:"بانتظار الموافقة",approved:"تمت الموافقة",rejected:"مرفوض"};
@@ -26,16 +26,16 @@ function vidId(u){u=String(u||"").trim();if(/^[\w-]{11}$/.test(u))return u;let x
 fb.onUser(start);
 async function start(u){
  if(S.reg)return;
- const n=++run;subs.forEach(f=>f());subs=[];Object.assign(S,{user:u,admin:false,prof:undefined,index:[],mine:[],pending:[],users:[],apps:[],tab:"",err:""});closeModal();
+ const n=++run;subs.forEach(f=>f());subs=[];Object.assign(S,{user:u,admin:false,prof:undefined,index:[],mine:[],pending:[],users:[],members:[],apps:[],tab:"",err:""});closeModal();
  $("#out").hidden=!u;if(!u)return draw();S.auth="login";
  $("#app").innerHTML=`<p class="muted">جارٍ التحميل…</p>`;
  const bad=e=>{if(n!==run||!fb.me())return;S.err=errText(e);draw()};
  const on=k=>v=>{if(n===run){S[k]=v;draw()}};
  try{S.admin=await fb.isAdmin()}catch(e){return bad(e)}
  if(n!==run)return;
- if(S.admin)subs.push(fb.watchPending(on("pending"),bad),fb.watchUsers(on("users"),bad),fb.watchApps(on("apps"),bad),fb.watchIndex(on("index"),bad));
+ if(S.admin)subs.push(fb.watchPending(on("pending"),bad),fb.watchUsers(on("users"),bad),fb.watchMembers(on("members"),bad),fb.watchApps(on("apps"),bad),fb.watchIndex(on("index"),bad));
  else{let opened=false;subs.push(fb.watchProfile(async p=>{if(n!==run)return;
-   if(!p&&S.prof===undefined&&u.displayName){S.prof=null;try{await fb.createProfile(u.displayName.trim().slice(0,80))}catch(e){bad(e)}return}
+   if(!p&&S.prof===undefined&&S.fresh&&u.displayName){S.fresh=false;S.prof=null;try{await fb.createProfile(u.displayName.trim().slice(0,80))}catch(e){bad(e)}return}
    S.prof=p;draw();
    if(p&&p.status==="active"&&!opened){opened=true;subs.push(fb.watchMine(on("mine"),bad),fb.watchIndex(on("index"),bad))}},bad))}
 }
@@ -54,7 +54,7 @@ const vBlocked=()=>card("الحساب موقوف",`<p>لا يستطيع هذا �
 /* ---------- اللوحات ---------- */
 const tabs=a=>`<div class="filters" role="group" aria-label="الأقسام">${a.map(([k,l,n])=>`<button class="chip" data-a="tab" data-v="${k}" aria-pressed="${S.tab===k}">${l}${n?` <b class="cnt">${n}</b>`:""}</button>`).join("")}</div>`;
 const empty=m=>`<div class="panel empty"><p>${m}</p></div>`;
-const row=(v,tag,acts,extra="")=>`<article class="vr"><img src="${thumb(v.yt)}" alt="" loading="lazy" width="320" height="180"><div><h3>${esc(v.title)}</h3><p class="muted">${[v.level,v.teacher||v.name,date(v.ts)].filter(Boolean).map(esc).join(" · ")}</p>${tag}${extra}<div class="acts">${acts}</div></div></article>`;
+const row=(v,tag,acts,extra="")=>`<article class="vr"><img src="${v.yt?thumb(v.yt):"logo-sm.webp"}" ${v.yt?"":`style="object-fit:contain"`} alt="" loading="lazy" width="320" height="180"><div><h3>${esc(v.title)}</h3><p class="muted">${[v.level,v.teacher||v.name,date(v.ts)].filter(Boolean).map(esc).join(" · ")}</p>${tag}${v.mem?`<span class="tag">للأعضاء فقط</span>`:""}${extra}<div class="acts">${acts}</div></div></article>`;
 const btn=(a,id,l,c="line")=>`<button class="btn sm ${c}" data-a="${a}" data-i="${esc(id)}">${l}</button>`;
 const head=(h,p)=>`<div class="sh"><div><h1>${h}</h1><p>${p}</p></div><button class="btn" data-a="add">إضافة فيديو</button></div>`;
 const qTag=n=>n?`<span class="tag">${n===1?"سؤال واحد":n===2?"سؤالان":n<=10?n+" أسئلة":n+" سؤالًا"}</span>`:"";
@@ -72,16 +72,19 @@ function appModal(a){const s=a.kind==="student",n=String(a.phone).replace(/\D/g,
  modal(`<h2>${esc(a.name)}</h2><dl class="dl">${r("الجنسية",a.nation)}${r("العمر",a.age)}${s?r("محل السكن",a.city)+r("طريقة الدراسة",MODE[a.mode]):r("المؤهل الدراسي",a.qual)+r("سنوات الخبرة",String(a.exp))}${r("الهاتف",a.phone)}${r("البريد",a.email)}${r("لغة المتقدم",a.lang)}${r("تاريخ الطلب",date(a.ts))}</dl>
  <div><h3>المرفقات</h3>${F.length?F.map((f,i)=>`<div class="fr"><div><b>${esc(DOC[f.d]||"ملف")}</b><small dir="auto">${esc(f.name)}</small></div><button class="btn line sm" data-a="file" data-i="${esc(a.id)}" data-n="${i}">تنزيل</button></div>`).join(""):`<p class="muted">لم يُرفق أي ملف.</p>`}</div>
  <p class="ferr" role="alert"></p><div class="acts"><a class="btn" href="https://wa.me/${n}" target="_blank" rel="noopener">واتساب</a>${a.email?`<a class="btn line" href="mailto:${encodeURIComponent(a.email)}">بريد</a>`:""}${btn("mark",a.id,a.status==="new"?"تمت المراجعة":"إعادته جديدًا")}${btn("dropApp",a.id,"حذف")}<button class="btn line sm" data-a="close">إغلاق</button></div>`)}
-function vAdmin(){S.tab=S.tab||"pending";const U=[...S.users].sort((a,b)=>(a.status!=="pending")-(b.status!=="pending")||ms(b.ts)-ms(a.ts)),P=[...S.pending].sort((a,b)=>ms(a.ts)-ms(b.ts)),nu=U.filter(u=>u.status==="pending").length;
- return head("لوحة المشرف العام","راجع فيديوهات المعلمين وطلبات الالتحاق بالمعهد.")+tabs([["pending","طلبات الفيديو",P.length],["videos","الفيديوهات المنشورة",S.index.length],["users","حسابات المعلمين",nu],["student","طلاب جدد",newApps("student")],["teacher","معلمون جدد",newApps("teacher")]])+
+const people=u=>`<div class="ri ur"><div><b>${esc(u.name)}</b><small dir="ltr">${esc(u.email)}</small>${u.nation?`<small>${esc(u.nation)}</small>`:""}</div><span class="tag ${u.status==="pending"?"gold":u.status==="blocked"?"red":""}">${USTAT[u.status]||""}</span><div class="acts">${u.status==="active"?btn("block",u.id,"إيقاف"):btn("activate",u.id,u.status==="pending"?"قبول":"تفعيل","")}${u.status==="pending"||(u.nation&&u.status==="blocked")?btn("dropUser",u.id,u.status==="pending"?"رفض":"حذف"):""}</div></div>`;
+const col=()=>S.tab==="members"?"members":"users"; // القائمة المفتوحة: معلمون أو أعضاء
+function vAdmin(){S.tab=S.tab||"pending";const U=[...S.users].sort((a,b)=>(a.status!=="pending")-(b.status!=="pending")||ms(b.ts)-ms(a.ts)),P=[...S.pending].sort((a,b)=>ms(a.ts)-ms(b.ts)),nu=U.filter(u=>u.status==="pending").length,ML=[...S.members].sort((a,b)=>(a.status!=="pending")-(b.status!=="pending")||ms(b.ts)-ms(a.ts)),nm=ML.filter(u=>u.status==="pending").length;
+ return head("لوحة المشرف العام","راجع فيديوهات المعلمين والحسابات الجديدة وطلبات الالتحاق بالمعهد.")+tabs([["pending","طلبات الفيديو",P.length],["videos","الفيديوهات المنشورة",S.index.length],["users","حسابات المعلمين",nu],["members","أعضاء الطلاب",nm],["student","طلاب جدد",newApps("student")],["teacher","معلمون جدد",newApps("teacher")]])+
  (S.tab==="pending"?(P.length?`<div class="vrs">${P.map(r=>row(r,`<span class="tag ${r.kind==="delete"?"red":"gold"}">طلب ${KIND[r.kind]}</span>${qTag(quizOf(r).length)}`,btn("review",r.id,"مراجعة","")+btn("reject",r.id,"رفض"))).join("")}</div>`:empty("لا توجد طلبات بانتظارك."))
  :S.tab==="student"||S.tab==="teacher"?vApps(S.tab)
+ :S.tab==="members"?(ML.length?`<div class="res">${ML.map(people).join("")}</div>`:empty("لم يطلب أي طالب العضوية بعد. الزائر يتصفح المنصة دون حساب، ولا يظهر هنا."))
  :S.tab==="videos"?(S.index.length?`<div class="vrs">${S.index.map(v=>row(v,qTag(v.qn),btn("edit",v.id,"تعديل")+btn("del",v.id,"حذف"))).join("")}</div>`:empty("لا توجد فيديوهات منشورة بعد."))
- :(U.length?`${nu?`<p class="notice" style="margin-bottom:14px">اقبل من تعرفه فقط. تأكد من المعلم بنفسك، عبر واتساب مثلًا، أنه هو من أنشأ الحساب.</p>`:""}<div class="res">${U.map(u=>`<div class="ri ur"><div><b>${esc(u.name)}</b><small dir="ltr">${esc(u.email)}</small></div><span class="tag ${u.status==="pending"?"gold":u.status==="blocked"?"red":""}">${USTAT[u.status]||""}</span><div class="acts">${u.status==="active"?btn("block",u.id,"إيقاف"):btn("activate",u.id,u.status==="pending"?"قبول":"تفعيل","")}${u.status==="pending"?btn("dropUser",u.id,"رفض"):""}</div></div>`).join("")}</div>`:empty("لم يسجّل أي معلم بعد. أرسل إليهم رابط هذه الصفحة ليُنشئوا حساباتهم.")))}
+ :(U.length?`${nu?`<p class="notice" style="margin-bottom:14px">اقبل من تعرفه فقط. تأكد من المعلم بنفسك، عبر واتساب مثلًا، أنه هو من أنشأ الحساب.</p>`:""}<div class="res">${U.map(people).join("")}</div>`:empty("لم يسجّل أي معلم بعد. أرسل إليهم رابط هذه الصفحة ليُنشئوا حساباتهم.")))}
 function draw(){const u=S.user,y=scrollY;
  $("#app").innerHTML=S.err?card("تعذّر فتح اللوحة",`<p>${esc(S.err)}</p><button class="btn" data-a="reload">إعادة المحاولة</button>`):!u?vAuth():S.admin?vAdmin():S.prof===undefined?`<p class="muted">جارٍ التحميل…</p>`:S.prof===null?vName():S.prof.status==="active"?vTeacher():S.prof.status==="blocked"?vBlocked():vWait();
  scrollTo(0,y)}
-const vName=()=>card("اسم المعلم",`<form class="fm one" id="nameF">${field("الاسم كما يظهر للطلاب",`name="name" required minlength="2" maxlength="80"`)}<p class="ferr" role="alert"></p><button class="btn">إرسال طلب التفعيل</button></form>`);
+const vName=()=>card("طلب حساب معلم",`<p>ليس لهذا البريد حساب معلم. إن كنت معلمًا، فأرسل طلبك إلى المشرف العام.</p><form class="fm one" id="nameF">${field("الاسم كما يظهر للطلاب",`name="name" required minlength="2" maxlength="80" value="${esc(S.user.displayName||"")}"`)}<p class="ferr" role="alert"></p><button class="btn">إرسال الطلب</button></form>`);
 
 /* ---------- النوافذ ---------- */
 let back=null;
@@ -106,6 +109,7 @@ function videoForm(v){const ed=!!(v&&v.id),levels=[...new Set(S.index.map(x=>x.l
  <div class="f" id="pre"></div>
  <label>عنوان الدرس<input name="title" required minlength="2" maxlength="150" value="${esc(v.title)}"></label>
  <label>المستوى أو الكتاب<input name="level" maxlength="60" list="lvls" value="${esc(v.level)}"><datalist id="lvls">${levels.map(l=>`<option value="${esc(l)}">`).join("")}</datalist></label>
+ <label class="f">من يشاهد الفيديو؟<select name="mem"><option value="">الجميع: الزوار والأعضاء</option><option value="1" ${v.mem?"selected":""}>الأعضاء المقبولون فقط</option></select></label>
  <label class="f">وصف قصير (اختياري)<textarea name="desc" maxlength="600">${esc(v.desc)}</textarea></label>
  <div class="f"><h3>أسئلة بعد الفيديو (اختيارية)</h3><p class="hint">اكتب السؤال وإجاباته، وحدّد الدائرة بجانب الإجابة الصحيحة.</p><div id="qs">${quizOf(v).map(qBox).join("")}</div><button type="button" class="btn line sm" data-a="qAdd">إضافة سؤال</button></div>
  <label class="ck f"><input type="checkbox" name="ok" required> من يظهر في الفيديو من الطلاب، أو وليّ أمر من كان منهم قاصرًا، موافق على نشره.</label>
@@ -117,7 +121,7 @@ function readQuiz(){const out=[];for(const [k,f] of $$("#qs fieldset").entries()
   out.push({q,o:os.filter(Boolean),a:os.slice(0,a).filter(Boolean).length})}
  const s=out.length?JSON.stringify(out):"";return s.length>12000?{err:"الأسئلة طويلة جدًا. اختصرها أو قلّل عددها."}:{quiz:s}}
 function review(r){const q=quizOf(r),old=r.videoId&&S.index.find(v=>v.id===r.videoId);
- modal(`<h2>طلب ${KIND[r.kind]}</h2>${player(r.yt)}<div class="gc" role="status"></div><div><h3>${esc(r.title)}</h3><p class="muted">${[r.level,r.name,date(r.ts)].filter(Boolean).map(esc).join(" · ")}</p>${r.desc?`<p>${esc(r.desc)}</p>`:""}</div>${r.kind==="edit"&&old?`<p class="notice">المنشور الآن: ${esc(old.title)}${old.yt!==r.yt?" — وتغيّر الفيديو نفسه":""}</p>`:""}
+ modal(`<h2>طلب ${KIND[r.kind]}</h2>${player(r.yt)}<div class="gc" role="status"></div><div><h3>${esc(r.title)}</h3><p class="muted">${[r.level,r.name,date(r.ts)].filter(Boolean).map(esc).join(" · ")}</p><p class="muted">يشاهده: ${r.mem?"الأعضاء فقط":"الجميع"}</p>${r.desc?`<p>${esc(r.desc)}</p>`:""}</div>${r.kind==="edit"&&old?`<p class="notice">المنشور الآن: ${esc(old.title)}${old.yt&&old.yt!==r.yt?" — وتغيّر الفيديو نفسه":""}</p>`:""}
  ${r.kind==="delete"?`<p class="notice">بعد الموافقة يختفي هذا الفيديو وأسئلته من المنصة، ويبقى ملفه الأصلي في مكانه.</p>`:q.length?`<ol class="qv">${q.map(x=>`<li>${esc(x.q)}<ul>${x.o.map((o,m)=>`<li>${m===x.a?`<b>${esc(o)} ✓</b>`:esc(o)}</li>`).join("")}</ul></li>`).join("")}</ol>`:""}
  <p class="ferr" role="alert"></p><div class="acts"><button class="btn" id="yes">${r.kind==="delete"?"الموافقة على الحذف":"موافقة ونشر"}</button><button class="btn line" data-a="reject" data-i="${esc(r.id)}">رفض</button><button class="btn line" data-a="close">إغلاق</button></div>`);
  checkOpen($(".md .gc"),r.yt);
@@ -129,7 +133,7 @@ const ACT={
  auth:b=>{S.auth=b.dataset.v;draw()},tab:b=>{S.tab=b.dataset.v;draw()},close:closeModal,logout:()=>fb.logout(),reload:()=>location.reload(),
  add:()=>videoForm(),edit:b=>busy(b,async()=>{const v=await fb.getVideo(b.dataset.i);if(!v)throw Error("novideo");videoForm(v)}),
  qAdd:()=>{if($$("#qs fieldset").length>=15)return toast("الحد الأعلى 15 سؤالًا");$("#qs").insertAdjacentHTML("beforeend",qBox());$("#qs fieldset:last-child [name=q]").focus()},qDel:b=>b.closest("fieldset").remove(),
- askDel:b=>{const v=find("index",b.dataset.i);confirmBox("طلب حذف الفيديو",`يبقى «${esc(v.title)}» ظاهرًا للطلاب حتى يوافق المشرف العام على حذفه.`,"إرسال الطلب",async()=>{await fb.sendRequest("delete",v.id,v,S.prof.name);toast("أُرسل الطلب")})},
+ askDel:b=>{const v=find("index",b.dataset.i);confirmBox("طلب حذف الفيديو",`يبقى «${esc(v.title)}» ظاهرًا للطلاب حتى يوافق المشرف العام على حذفه.`,"إرسال الطلب",async()=>{const d=v.mem?await fb.getVideo(v.id):v;if(!d)throw Error("novideo");await fb.sendRequest("delete",v.id,d,S.prof.name);toast("أُرسل الطلب")})},
  withdraw:b=>confirmBox("سحب الطلب","لن يصل هذا الطلب إلى المشرف العام.","سحب الطلب",()=>fb.withdraw(b.dataset.i)),
  review:b=>review(find("pending",b.dataset.i)),
  reject:b=>{const r=find("pending",b.dataset.i);if(r)confirmBox("رفض الطلب",`«${esc(r.title)}» من ${esc(r.name)}`,"رفض",()=>fb.reject(r.id,$("#why").value.trim()),`<label class="fm one">سبب الرفض، ويراه المعلم (اختياري)<input id="why" class="sel" maxlength="300"></label>`)},
@@ -138,9 +142,9 @@ const ACT={
  file:b=>busy(b,async()=>{const a=find("apps",b.dataset.i),f=filesOf(a)[+b.dataset.n],parts=await fb.getFile(a.id,f),l=document.createElement("a");l.href=URL.createObjectURL(new Blob(parts,{type:f.type}));l.download=`${DOC[f.d]||"ملف"} - ${a.name}`.replace(/[\\/:*?"<>|]/g,"")+"."+EXT[f.type];l.click();setTimeout(()=>URL.revokeObjectURL(l.href),9000)}),
  mark:b=>busy(b,async()=>{const a=find("apps",b.dataset.i);await fb.markApp(a.id,a.status==="new"?"done":"new");closeModal()}),
  dropApp:b=>{const a=find("apps",b.dataset.i);confirmBox("حذف الطلب",`تُحذف بيانات ${esc(a.name)} ومرفقاته نهائيًا، ولا يمكن استعادتها.`,"حذف نهائي",()=>fb.removeApp(a.id))},
- activate:b=>busy(b,()=>fb.setStatus(b.dataset.i,"active")),
- block:b=>{const u=find("users",b.dataset.i);confirmBox("إيقاف الحساب",`لن يستطيع ${esc(u.name)} إرسال طلبات جديدة. تبقى فيديوهاته المنشورة.`,"إيقاف",()=>fb.setStatus(u.id,"blocked"))},
- dropUser:b=>{const u=find("users",b.dataset.i);confirmBox("رفض الحساب",`يُحذف طلب ${esc(u.name)}، ويستطيع إرساله مجددًا.`,"رفض",()=>fb.removeUser(u.id))}};
+ activate:b=>busy(b,()=>fb.setStatus(b.dataset.i,"active",col())),
+ block:b=>{const c=col(),u=find(c,b.dataset.i);confirmBox("إيقاف الحساب",c==="members"?`لن يستطيع ${esc(u.name)} مشاهدة فيديوهات الأعضاء. يبقى له تصفح المنصة زائرًا.`:`لن يستطيع ${esc(u.name)} إرسال طلبات جديدة. تبقى فيديوهاته المنشورة.`,"إيقاف",()=>fb.setStatus(u.id,"blocked",c))},
+ dropUser:b=>{const c=col(),u=find(c,b.dataset.i);if(c==="members")return confirmBox(u.status==="pending"?"رفض العضوية":"حذف العضوية",u.status==="pending"?`يُحذف طلب ${esc(u.name)}، ويستطيع إرساله مجددًا.`:`تُحذف عضوية ${esc(u.name)} وتقدّمه المحفوظ، ولا يمكن استعادتهما.`,u.status==="pending"?"رفض":"حذف",()=>fb.removeMember(u.id));confirmBox("رفض الحساب",`يُحذف طلب ${esc(u.name)}، ويستطيع إرساله مجددًا.`,"رفض",()=>fb.removeUser(u.id))}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&ACT[b.dataset.a])ACT[b.dataset.a](b)});
 document.addEventListener("error",e=>{const i=e.target;if(i.tagName==="IMG"&&i.src.includes("lh3.googleusercontent.com")){i.src="logo-sm.webp";i.style.objectFit="contain"}},true);
 document.addEventListener("input",e=>{if(e.target.name==="url")preview()});
@@ -148,11 +152,11 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#vidF"))closeMo
 document.addEventListener("submit",e=>{e.preventDefault();const f=e.target,g=k=>String(new FormData(f).get(k)||"").trim(),b=f.querySelector("button:not([type=button])");
  busy(b,async()=>{
   if(f.id==="loginF")await fb.login(g("email"),f.pass.value);
-  if(f.id==="registerF"){S.reg=true;try{await fb.register(g("name"),g("email"),f.pass.value)}finally{S.reg=false;if(fb.me())start(fb.me())}}
+  if(f.id==="registerF"){S.reg=true;try{await fb.register(g("name"),g("email"),f.pass.value);S.fresh=true}finally{S.reg=false;if(fb.me())start(fb.me())}}
   if(f.id==="resetF"){try{await fb.resetPassword(g("email"))}catch(x){if(x.code!=="auth/user-not-found")throw x}toast("إن كان لهذا البريد حساب، فستصله رسالة الاستعادة");S.auth="login";draw()}
   if(f.id==="nameF")await fb.createProfile(g("name"));
   if(f.id==="vidF"){const er=f.querySelector(".ferr.f"),yt=vidId(g("url")),q=readQuiz(),id=f.dataset.i;
    if(!yt){er.textContent="ألصق رابط فيديو من يوتيوب أو جوجل درايف.";return f.url.focus()}if(q.err){er.textContent=q.err;return}
-   const v={title:g("title"),yt,level:g("level"),desc:g("desc"),quiz:q.quiz};
+   const v={title:g("title"),yt,level:g("level"),desc:g("desc"),quiz:q.quiz,mem:!!g("mem")};
    if(S.admin)await fb.publish(id?"edit":"add",id,{...v,teacher:"معهد جسر الفصحى"});else await fb.sendRequest(id?"edit":"add",id,v,S.prof.name);
    closeModal();toast(S.admin?"نُشر للطلاب":"أُرسل إلى المشرف العام");if(!S.admin){S.tab="req";draw()}}})});

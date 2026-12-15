@@ -3,7 +3,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-
 import * as A from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import * as F from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 const app=initializeApp(window.JISR_FB),auth=A.getAuth(app),db=F.getFirestore(app);
-auth.languageCode="ar";
+auth.languageCode="ar";export const setLang=l=>{auth.languageCode=l};
 const ref=(c,id)=>F.doc(db,c,id),INDEX=["public","index"];
 const rows=s=>s.docs.map(d=>({id:d.id,...d.data()}));
 const parse=s=>{try{return s&&s.exists()?JSON.parse(s.data().json)||[]:[]}catch(e){return[]}};
@@ -17,8 +17,17 @@ export const resetPassword=e=>A.sendPasswordResetEmail(auth,e);
 export async function register(name,e,p){const c=await A.createUserWithEmailAndPassword(auth,e,p);await A.updateProfile(c.user,{displayName:name})}
 export async function isAdmin(){try{await F.getDoc(ref("meta","admin"));return true}catch(e){if(e.code==="permission-denied")return false;throw e}}
 export const createProfile=name=>F.setDoc(ref("users",me().uid),{name,email:me().email,status:"pending",ts:F.serverTimestamp()});
-export const setStatus=(uid,status)=>F.updateDoc(ref("users",uid),{status});
+export const setStatus=(uid,status,col="users")=>F.updateDoc(ref(col,uid),{status});
 export const removeUser=uid=>F.deleteDoc(ref("users",uid));
+export async function getProfile(){const s=await F.getDoc(ref("users",me().uid));return s.exists()?s.data():null}
+
+/* عضوية الطلاب وتقدّمهم */
+export const createMember=(name,nation)=>F.setDoc(ref("members",me().uid),{name,nation,email:me().email,status:"pending",ts:F.serverTimestamp()});
+export const watchMember=(f,err)=>F.onSnapshot(ref("members",me().uid),s=>f(s.exists()?s.data():null),err);
+export const watchMembers=(f,err)=>F.onSnapshot(F.collection(db,"members"),s=>f(rows(s)),err);
+export async function removeMember(uid){const b=F.writeBatch(db);b.delete(ref("members",uid));b.delete(ref("progress",uid));await b.commit()}
+export async function getProgress(){const s=await F.getDoc(ref("progress",me().uid));return s.exists()?s.data().json:""}
+export const saveProgress=json=>F.setDoc(ref("progress",me().uid),{json,ts:F.serverTimestamp()});
 
 /* المتابعة الفورية */
 export const watchProfile=(f,err)=>F.onSnapshot(ref("users",me().uid),s=>f(s.exists()?s.data():null),err);
@@ -29,7 +38,7 @@ export const watchPending=(f,err)=>F.onSnapshot(F.query(F.collection(db,"request
 export async function getVideo(id){const s=await F.getDoc(ref("videos",id));return s.exists()?{id,...s.data()}:null}
 
 /* طلبات المعلم */
-export const sendRequest=(kind,videoId,v,name)=>F.addDoc(F.collection(db,"requests"),{kind,videoId,title:v.title,yt:v.yt,level:v.level||"",desc:v.desc||"",quiz:v.quiz||"",uid:me().uid,name,status:"pending",ts:F.serverTimestamp()});
+export const sendRequest=(kind,videoId,v,name)=>F.addDoc(F.collection(db,"requests"),{kind,videoId,title:v.title,yt:v.yt,level:v.level||"",desc:v.desc||"",quiz:v.quiz||"",mem:!!v.mem,uid:me().uid,name,status:"pending",ts:F.serverTimestamp()});
 export const withdraw=id=>F.deleteDoc(ref("requests",id));
 
 /* طلبات الالتحاق والانضمام: للمشرف العام وحده */
@@ -46,9 +55,10 @@ async function apply(tx,kind,id,v,list){
  let next=rest;
  if(kind==="delete")tx.delete(ref("videos",id));
  else{
-  const d={title:v.title,yt:v.yt,level:v.level||"",desc:v.desc||"",quiz:v.quiz||"",teacher:old?old.teacher:v.teacher,uid:old?old.uid:v.uid,ts:old?old.ts:Date.now()};
+  const d={title:v.title,yt:v.yt,level:v.level||"",desc:v.desc||"",quiz:v.quiz||"",mem:!!v.mem,teacher:old?old.teacher:v.teacher,uid:old?old.uid:v.uid,ts:old?old.ts:Date.now()};
   tx.set(ref("videos",id),d);
   const {quiz,...light}=d,e={id,...light,qn:quiz?JSON.parse(quiz).length:0};
+  if(d.mem)delete e.yt;else delete e.mem; // فهرس الزوار لا يحمل رابط فيديو الأعضاء
   next=old?list.map(x=>x.id===id?e:x):[e,...rest];
  }
  const json=JSON.stringify(next);if(new Blob([json]).size>9e5)throw Error("full");

@@ -409,3 +409,10 @@ body.imm :is(.top,.tk,.mnav,.ph){display:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.tkv{overflow-x:auto}}
 @media print{.top,.tk,.mnav,.rtool,.side,footer{display:none}}
+
+/* الدخول زائرًا أو عضوًا */
+.mem{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px;align-items:start}
+.mch{display:grid;gap:14px}.mch.one{max-width:560px}.mch hr{width:100%;border:0;border-top:1px solid var(--line);margin:4px 0}.mch h2,.mst h2,.mst1 h2{font-size:24px}
+.mlk{justify-content:space-between}.mst{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between}.mst>div:first-child{flex:1 1 320px}.mst p,.mst1 p{color:var(--soft);margin-top:4px}.mst1 .acts{margin-top:14px}
+.ytw{position:absolute;inset:0;display:grid;place-items:center;color:#fff;padding:20px;text-align:center;margin:0}
+.vt .tag{margin-inline-end:6px}
