@@ -282,7 +282,7 @@ function shell(){
  const h=document.documentElement,ar=S.lang==="ar";h.lang=S.lang;h.dir=ar?"rtl":"ltr";
  const hs=(location.hash||"#home").slice(1),cur=hs.split("-")[0],at=k=>cur===k||(k==="library"&&(cur==="s"||cur==="i"))?'aria-current="page"':"";
  const lab=(q,k)=>{$(q).setAttribute("aria-label",t(k));$(q).title=t(k)};
- $("#skip").textContent=t("skip");$("#bName").textContent=t("name");$("#bTag").textContent=t("tag");$("#lgN").textContent=LN[S.lang];
+ $("#skip").textContent=t("skip");$("#bName").textContent=t("name");$("#bTag").textContent=t("tag");$("#lgN").textContent=LN[S.lang];$("#lgN").dataset.c=ar?"ع":S.lang.toUpperCase();
  lab("#back","back");lab("#thB","themeT");lab("#ctB","contact");lab("#acB","account");$("#lgB").setAttribute("aria-label",t("prefLang")+": "+LN[S.lang]);
  $("#back").hidden=hs==="home"||!hs;const pp=people();$("#ctB").hidden=!pp.length;
  const N=[["home","home","home"],["library","lib","lib"],["search","search","search"]];
@@ -290,8 +290,8 @@ function shell(){
  $("#mnav").innerHTML=N.map(([r,k,i])=>`<a href="#${r}" ${at(r)}>${ic(i)}${esc(t(k))}</a>`).join("")+`<a href="#account" ${at("account")}>${ic("user")}${esc(t("account"))}</a>`+(S.admin?`<a href="#admin" ${at("admin")}>${ic("gear")}${esc(t("admin"))}</a>`:pp.length?`<button type="button" data-pop="contact" aria-haspopup="true" aria-expanded="false">${ic("phone","ico fill")}${esc(t("contact"))}</button>`:"");
  ticker();
  $("#foot").innerHTML=`<div class="wrap"><div class="fg"><div><img class="fl" src="logo-sm.webp" alt="" width="240" height="195"><h2>${esc(t("name"))}</h2><p>${esc(t("fdesc"))}</p><p style="margin-top:8px">${esc(t("city"))}</p></div>
- <div><h2>${esc(t("lib"))}</h2><ul>${secs().map(s=>`<li><a href="#s-${esc(s.id)}">${esc(L(s.name))}</a></li>`).join("")}</ul></div>
- <div><h2>${esc(t("contact"))}</h2>${pp.map(personRow).join("")||`<p>${esc(t("contactNone"))}</p>`}<ul>${links().map(([l,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join("")}</ul></div></div>
+ <div><h2>${esc(t("lib"))}</h2><ul>${secs().map(s=>`<li><a href="#s-${esc(s.id)}">${esc(L(s.name))}</a></li>`).join("")}</ul></div>${links().length?`
+ <div><h2>${esc(t("contact"))}</h2><ul>${links().map(([l,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join("")}</ul></div>`:""}</div>
  <div class="cp"><span>© ${new Date().getFullYear()} ${esc(t("name"))} — ${esc(t("rights"))}</span><span><a href="#privacy">${esc(t("privacy"))}</a><a href="#terms">${esc(t("terms"))}</a></span></div></div>`;
 }
 function ticker(){const key=S.lang+JSON.stringify(liveNews());if(ticker.k===key)return;ticker.k=key;
@@ -314,9 +314,9 @@ function render(force){
 
 /* ---------- القوائم المنبثقة ---------- */
 let popBtn=null;
-const swatches=()=>THEMES.map(x=>`<button type="button" class="sw" data-a="theme" data-v="${x.id}" style="--a:${x.p};--b:${x.dark?x.bg:"#D8C7A5"}" aria-pressed="${S.theme===x.id}" title="${esc(L(x.n))}" aria-label="${esc(L(x.n))}"></button>`).join("");
+const swatches=g=>THEMES.filter(x=>!g||x.g===g).map(x=>`<button type="button" class="sw" data-a="theme" data-v="${x.id}" style="--a:${x.p};--b:${x.dark?x.bg:"#D8C7A5"}" aria-pressed="${S.theme===x.id}" title="${esc(L(x.n))}" aria-label="${esc(L(x.n))}"></button>`).join("");
 function openPop(b){closePop();const P=$("#pop"),k=b.dataset.pop;popBtn=b;b.setAttribute("aria-expanded","true");
- P.innerHTML=k==="lang"?LANGS.map(l=>`<button type="button" class="li" lang="${l}" data-a="lang" data-v="${l}" aria-pressed="${l===S.lang}">${LN[l]}</button>`).join(""):k==="theme"?`<b>${esc(t("themeT"))}</b><div class="sws">${swatches()}</div>`:`<b>${esc(t("contact"))}</b>${people().map(personRow).join("")}`;
+ P.innerHTML=k==="lang"?LANGS.map(l=>`<button type="button" class="li" lang="${l}" data-a="lang" data-v="${l}" aria-pressed="${l===S.lang}">${LN[l]}</button>`).join(""):k==="theme"?`<b>${esc(t("themeT"))}</b>${[["main","thMain"],["intl","thLight"],["dark","thDark"]].map(([g,k])=>`<small class="thg">${esc(t(k))}</small><div class="sws">${swatches(g)}</div>`).join("")}<p class="thn">✓ ${esc(L(THEMES.find(x=>x.id===S.theme).n))}</p>`:`<b>${esc(t("contact"))}</b>${people().map(personRow).join("")}`;
  P.hidden=false;const r=b.getBoundingClientRect(),low=r.top>innerHeight/2;
  P.style.left=Math.max(12,Math.min(innerWidth-P.offsetWidth-12,r.left+r.width/2-P.offsetWidth/2))+"px";P.style.top=low?"auto":r.bottom+8+"px";P.style.bottom=low?innerHeight-r.top+8+"px":"auto";
  const f=P.querySelector("button,a");if(f)f.focus({preventScroll:true})}
