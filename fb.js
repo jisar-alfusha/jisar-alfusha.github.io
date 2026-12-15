@@ -15,6 +15,8 @@ export const login=(e,p)=>A.signInWithEmailAndPassword(auth,e,p);
 export const logout=()=>A.signOut(auth);
 export const resetPassword=e=>A.sendPasswordResetEmail(auth,e);
 export const sendVerify=()=>A.sendEmailVerification(auth.currentUser);
+export const applyCode=c=>A.applyActionCode(auth,c);
+export const newPassword=(c,p)=>A.confirmPasswordReset(auth,c,p);
 export async function register(name,e,p){const c=await A.createUserWithEmailAndPassword(auth,e,p);await A.updateProfile(c.user,{displayName:name});await A.sendEmailVerification(c.user)}
 export async function refresh(){await auth.currentUser.reload();await auth.currentUser.getIdToken(true);return auth.currentUser}
 export async function isAdmin(){try{await F.getDoc(ref("meta","admin"));return true}catch(e){if(e.code==="permission-denied")return false;throw e}}
