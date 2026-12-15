@@ -445,7 +445,8 @@ window.JISR_CONTENT = {
  ],
  "settings": {
   "radio": "https://jisr-alfusha-radio.pages.dev/",
-  "tiktok": "https://www.tiktok.com/@allisanalfasih",
+  "map": "https://maps.app.goo.gl/3kHPmkkpSBc5yxTT8",
+    "tiktok": "https://www.tiktok.com/@allisanalfasih",
   "instagram": "https://www.instagram.com/jisr_alfusha/",
   "contacts": [
    {
