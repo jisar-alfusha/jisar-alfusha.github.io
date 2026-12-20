@@ -373,74 +373,8 @@ window.JISR_CONTENT = {
     "tr": "Arapça hazırlık kitabı: yazarın sesiyle 15 ders, alıştırmalar, kelime kartları ve sınavlar. Erişim koduyla korunan etkileşimli sürüm."
    },
    "ts": 1797741222093
-  },
-  {
-   "id": "demo1",
-   "sectionId": "prep",
-   "type": "interactive",
-   "published": true,
-   "sample": true,
-   "order": 2,
-   "title": "درس نموذجي: التحية والتعارف",
-   "alt": "Sample lesson: Greetings and introductions",
-   "author": "معهد جسر الفصحى",
-   "level": "المستوى التمهيدي ١",
-   "part": "",
-   "unit": "الوحدة ١",
-   "lesson": "الدرس ١",
-   "ts": 1,
-   "desc": {
-    "ar": "درس قصير يعرض طريقة عمل القارئ التفاعلي: الصفحات والاستماع والتمارين وحفظ التقدم.",
-    "en": "A short lesson showing how the interactive reader works: pages, listening, exercises and saved progress.",
-    "ru": "Короткий урок, показывающий работу интерактивной читалки: страницы, прослушивание, упражнения и сохранение прогресса.",
-    "fr": "Une courte leçon qui montre le fonctionnement du lecteur interactif : pages, écoute, exercices et progression.",
-    "uz": "Interaktiv oʻqish vositasining ishlashini koʻrsatuvchi qisqa dars: sahifalar, tinglash, mashqlar va natijani saqlash.",
-    "tr": "Etkileşimli okuyucunun nasıl çalıştığını gösteren kısa bir ders: sayfalar, dinleme, alıştırmalar ve ilerleme kaydı."
-   },
-   "pages": [
-    {
-     "h": "التَّحِيَّةُ",
-     "t": "السَّلامُ عَلَيْكُمْ.\nوَعَلَيْكُمُ السَّلامُ.\nصَباحُ الخَيْرِ.\nصَباحُ النُّورِ."
-    },
-    {
-     "h": "التَّعارُفُ",
-     "t": "ما اسْمُكَ؟\nاسْمِي أَحْمَدُ.\nمِنْ أَيْنَ أَنْتَ؟\nأَنا مِنَ المَدِينَةِ المُنَوَّرَةِ."
-    },
-    {
-     "h": "الوَداعُ",
-     "t": "مَعَ السَّلامَةِ.\nفِي أَمانِ اللهِ.\nإِلَى اللِّقاءِ."
-    }
-   ],
-   "quiz": [
-    {
-     "q": "بِمَ تَرُدُّ عَلَى: السَّلامُ عَلَيْكُمْ؟",
-     "o": [
-      "وَعَلَيْكُمُ السَّلامُ",
-      "صَباحُ النُّورِ",
-      "مَعَ السَّلامَةِ"
-     ],
-     "a": 0
-    },
-    {
-     "q": "ما رَدُّ: صَباحُ الخَيْرِ؟",
-     "o": [
-      "إِلَى اللِّقاءِ",
-      "صَباحُ النُّورِ",
-      "اسْمِي أَحْمَدُ"
-     ],
-     "a": 1
-    },
-    {
-     "q": "أَيُّ عِبارَةٍ تُقالُ عِنْدَ الوَداعِ؟",
-     "o": [
-      "ما اسْمُكَ؟",
-      "مِنْ أَيْنَ أَنْتَ؟",
-      "مَعَ السَّلامَةِ"
-     ],
-     "a": 2
-    }
-   ]
   }
+
  ],
  "news": [
   {
