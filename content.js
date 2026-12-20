@@ -165,7 +165,7 @@ window.JISR_CONTENT = {
    "series": "العربية بين يديك",
    "bookNo": 1,
    "partNo": 1,
-   "locked": false,
+   "locked": true,
    "title": "العربية بين يديك: الكتاب الأول – الجزء الأول",
    "alt": "Arabic Between Your Hands — Book 1, Part 1",
    "author": "عبد الرحمن الفوزان وآخرون",
@@ -173,10 +173,17 @@ window.JISR_CONTENT = {
    "part": "الجزء الأول",
    "unit": "",
    "lesson": "",
-   "url": "",
+   "url": "https://jisr-book1-part1.pages.dev/",
    "cover": "",
    "audio": "",
-   "desc": {},
+   "desc": {
+    "ar": "كتاب الطالب الأول – الجزء الأول (الوحدات ١–٨)، بنسخة تفاعلية محمية برمز دخول: الحوارات بالصوت، والتدريبات، وبطاقات المفردات، والاختبارات.",
+    "en": "Student Book 1, Part 1 (units 1–8) — interactive edition protected by an access code: dialogues with audio, exercises, vocabulary cards and tests.",
+    "ru": "Учебник 1, часть 1 (разделы 1–8) — интерактивное издание, защищённое кодом доступа: диалоги с аудио, упражнения, карточки слов и тесты.",
+    "fr": "Livre de l’élève 1, partie 1 (unités 1–8) — édition interactive protégée par un code d’accès : dialogues audio, exercices, cartes de vocabulaire et tests.",
+    "uz": "Oʻquvchi kitobi 1, 1-qism (1–8-boʻlimlar) — kirish kodi bilan himoyalangan interaktiv nashr: audio dialoglar, mashqlar, soʻz kartochkalari va testlar.",
+    "tr": "Öğrenci Kitabı 1, 1. Bölüm (1–8. üniteler) — erişim koduyla korunan etkileşimli sürüm: sesli diyaloglar, alıştırmalar, kelime kartları ve sınavlar."
+   },
    "ts": 1797254515010
   },
   {
