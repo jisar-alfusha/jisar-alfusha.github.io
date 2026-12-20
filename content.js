@@ -369,6 +369,40 @@ window.JISR_CONTENT = {
    "ts": 1797254515017
   },
   {
+   "id": "mushaf1",
+   "sectionId": "quran",
+   "type": "link",
+   "published": true,
+   "order": 1,
+   "locked": false,
+   "title": "مصحف جسر الفصحى",
+   "alt": "Jisr Al-Fusha Mushaf",
+   "altL": {
+    "en": "Jisr Al-Fusha Mushaf",
+    "ru": "Мусхаф «Джиср аль-Фусха»",
+    "fr": "Le Mushaf de Jisr Al-Fusha",
+    "uz": "Jisr al-Fusho Mushafi",
+    "tr": "Cisr el-Fusha Mushafı"
+   },
+   "author": "معهد جسر الفصحى",
+   "level": "",
+   "part": "",
+   "unit": "",
+   "lesson": "",
+   "url": "https://jisr-mushaf.pages.dev/",
+   "cover": "",
+   "audio": "",
+   "desc": {
+    "ar": "المصحف الشريف برسم مصحف المدينة، بتلاوة المنشاوي وعبد الباسط والحصري المعلّم مع تظليل الآيات، والترجمات والتفسير ومعاني الكلمات بست لغات، وجلسات التجويد والتحفيظ. مجاني للجميع.",
+    "en": "The Noble Quran in the Madinah Mushaf layout, recited by Al-Minshawi, Abdulbasit and Al-Husary (teaching) with verse highlighting, translations, tafsir and word meanings in six languages, plus tajweed and memorisation sessions. Free for everyone.",
+    "ru": "Священный Коран в макете Мединского мусхафа: чтение аль-Миншави, Абдульбасита и аль-Хусари (обучающее) с подсветкой аятов, переводы, тафсир и значения слов на шести языках, занятия по таджвиду и заучиванию. Бесплатно для всех.",
+    "fr": "Le Noble Coran selon la mise en page du Mushaf de Médine, récité par Al-Minshawi, Abdulbasit et Al-Husary (pédagogique) avec surlignage des versets, traductions, tafsir et sens des mots en six langues, et séances de tajwid et de mémorisation. Gratuit pour tous.",
+    "uz": "Madina mushafi koʻrinishidagi Qurʼoni Karim: Minshoviy, Abdulbosit va Husariy (taʼlimiy) tilovati, oyatlarni belgilash bilan; olti tilda tarjima, tafsir va soʻz maʼnolari, tajvid va yodlash mashgʻulotlari. Hamma uchun bepul.",
+    "tr": "Medine Mushafı düzeninde Kur'an-ı Kerim: Minşâvî, Abdulbâsıt ve Husarî (talim) tilavetiyle, ayet vurgulama; altı dilde meal, tefsir ve kelime anlamları, tecvid ve hıfz oturumları. Herkes için ücretsiz."
+   },
+   "ts": 1797752101916
+  },
+  {
    "id": "prelim1",
    "sectionId": "prep",
    "type": "link",
