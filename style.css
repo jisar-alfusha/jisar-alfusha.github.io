@@ -1,8 +1,8 @@
 /* منصة جسر الفصحى — الأنماط */
 :root{
  /* ألوان الهوية؛ تُبدّلها app.js عند اختيار لون آخر */
- --pri:#0B2559;--pri-d:#081B45;--pri-dd:#061433;--gold:#D4AF37;--ivory:#D8C7A5;--brown:#49372E;
- --bg:#fff;--alt:#f7f1e4;--card:#fff;--ink:#2c211b;--soft:#6a584b;--line:#e3d8c2;--head:#0B2559;
+ --pri:#800020;--pri-d:#640019;--pri-dd:#420010;--gold:#D4AF37;--ivory:#D8C7A5;--brown:#49372E;
+ --bg:#fff;--alt:#f7f1e4;--card:#fff;--ink:#2c211b;--soft:#6a584b;--line:#e3d8c2;--head:#800020;
  --on:#fff;--on-soft:#d9dfec;
  --fb:"IBM Plex Sans Arabic","Noto Sans",system-ui,sans-serif;--fh:"Amiri","Source Serif 4",serif;
  --r:12px;--sh:0 1px 2px rgba(30,20,10,.05),0 8px 24px rgba(30,20,10,.07)}
@@ -218,7 +218,7 @@ mark{background:color-mix(in srgb,var(--gold) 50%,transparent);color:inherit;bor
 .rtool input{width:58px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);text-align:center;font-size:16px}
 .rtool>span{display:flex;align-items:center;gap:7px;margin-inline:6px}
 .pg{background:#fffdf7;color:#2c211b;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:clamp(26px,5vw,60px);min-height:440px;margin-top:14px;position:relative;display:flex;flex-direction:column}
-.pg h2{color:#0B2559;text-align:center;font-family:"Amiri",serif;font-size:clamp(28px,4vw,38px);margin-bottom:22px}
+.pg h2{color:var(--pri);text-align:center;font-family:"Amiri",serif;font-size:clamp(28px,4vw,38px);margin-bottom:22px}
 .pg .txt{margin-block:auto;font-size:calc(clamp(25px,3vw,32px)*var(--z,1));line-height:2.1;text-align:center;white-space:pre-line}
 .pg .w{border-radius:5px}.pg .w.on{background:rgba(212,175,55,.55)}
 .pg .pn{text-align:center;font-size:14px;color:#6a584b;margin-top:20px}
@@ -231,10 +231,10 @@ mark{background:color-mix(in srgb,var(--gold) 50%,transparent);color:inherit;bor
 .q p,.q label{font-size:22px;text-align:start!important;line-height:1.8}
 .q p{font-weight:700;margin-bottom:6px}
 .q label{display:flex;gap:12px;align-items:center;padding:6px 14px;margin-top:8px;border:1px solid #e3d8c2;border-radius:10px;cursor:pointer;min-height:48px;direction:rtl}
-.q label:hover{border-color:#0B2559}
+.q label:hover{border-color:var(--pri)}
 .q label.ok{background:#e3f2e5;border-color:#2e7d32}.q label.no{background:#fbe6e4;border-color:#b3261e}
-.q input{width:20px;height:20px;accent-color:#0B2559;flex:none}
-.pg .btn{background:#0B2559;border-color:#0B2559}
+.q input{width:20px;height:20px;accent-color:var(--pri);flex:none}
+.pg .btn{background:var(--pri);border-color:var(--pri)}
 canvas.pdf{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);margin-top:14px}
 .media{width:100%;border-radius:12px;background:#000;display:block}
 

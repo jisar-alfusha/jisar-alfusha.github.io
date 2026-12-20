@@ -456,7 +456,7 @@ const THEMES=[
  {id:"slate",g:"intl",n:{ar:"الرمادي الأردوازي",en:"Slate grey",ru:"Сланцевый серый",fr:"Gris ardoise",uz:"Shifer kulrangi",tr:"Arduvaz grisi"},p:"#334155",pd:"#273242",pdd:"#1A212C",...LT},
  {id:"night",g:"dark",dark:1,n:{ar:"الليلي",en:"Midnight",ru:"Полночь",fr:"Minuit",uz:"Tun",tr:"Gece yarısı"},p:"#1E3A8A",pd:"#152B66",pdd:"#0A1F4D",bg:"#0B1120",surf:"#111A2E",card:"#17223B",ink:"#E5E7EB",soft:"#A3AEC2",line:"#33415E"},
  {id:"onyx",g:"dark",dark:1,n:{ar:"الأسود الأنيق",en:"Onyx",ru:"Оникс",fr:"Onyx",uz:"Oniks",tr:"Oniks"},p:"#1F1F1F",pd:"#141414",pdd:"#0A0A0A",bg:"#121212",surf:"#1A1A1A",card:"#232323",ink:"#EDEDED",soft:"#A8A8A8",line:"#3A3A3A"}];
-function applyTheme(id){const th=THEMES.find(x=>x.id===id)||THEMES[0],r=document.documentElement;S.theme=th.id;
+function applyTheme(id){const th=THEMES.find(x=>x.id===id)||THEMES.find(x=>x.id==="burgundy"),r=document.documentElement;S.theme=th.id;
  const set={"--pri":th.p,"--pri-d":th.pd,"--pri-dd":th.pdd,"--bg":th.bg,"--alt":th.alt||th.surf,"--card":th.card,"--ink":th.ink,"--soft":th.soft,"--line":th.line,"--head":th.dark?"#e8c66a":th.p,"--wm":th.dark?".05":".07","--wmf":th.dark?"brightness(0) invert(1)":"none"};
  for(const k in set)r.style.setProperty(k,set[k]);r.style.colorScheme=th.dark?"dark":"light";$("meta[name=theme-color]").content=th.p}
 
@@ -465,7 +465,7 @@ S.lang=store.get("lang")||(navigator.language||"ar").slice(0,2);if(!LANGS.includ
 const pf=store.get("prefs");if(pf&&Array.isArray(pf.favs))S.prefs={favs:pf.favs};
 if(new URLSearchParams(location.search).has("edit")){S.admin=true;const d=store.get("draft");if(d&&Array.isArray(d.items))Object.assign(S,d)}
 S.items.forEach(i=>{const p=store.get("p_"+i.id);if(p)S.prog[i.id]=p});
-applyTheme(store.get("theme")||"navy");
+applyTheme(store.get("theme")||"burgundy");
 loadVids();render(1);
 document.fonts&&document.fonts.ready.then(()=>{ticker.k="";ticker()});
 }
