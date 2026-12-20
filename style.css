@@ -441,3 +441,13 @@ body.imm :is(.top,.tk,.mnav,.ph){display:none}
 .fdots button[aria-current]{width:24px;border-radius:5px;background:var(--gold)}
 @media(max-width:600px){.feats>.feat{flex-basis:86%}}
 .feat .ftr{display:block;margin-top:-4px;color:var(--soft);font-size:14.5px;font-weight:600;line-height:1.5}
+
+/* صورة الراديو: تبدو وكأن الجهاز يعمل */
+.rad .rscale{animation:rscroll 2.4s linear infinite}@keyframes rscroll{to{transform:translateX(-24px)}}
+.rad .rneedle{transform-box:fill-box;transform-origin:center;animation:rneed 3.2s ease-in-out infinite}@keyframes rneed{50%{transform:translateX(-3px)}}
+.rad .rled{animation:rblink 1s steps(1) infinite}@keyframes rblink{50%{opacity:.15}}
+.rad .onair{animation:rglow 2s ease-in-out infinite}@keyframes rglow{50%{opacity:.82}}
+.rad .rl{animation:rblink 1.4s steps(1) infinite}.rad .rl2{animation-duration:.9s;animation-delay:-.3s}.rad .rl3{animation-duration:2.1s;animation-delay:-.7s}
+.rad .rtip{animation:rblink 1.6s steps(1) infinite}
+.rad .req rect{transform-box:fill-box;transform-origin:50% 100%;animation:req .9s ease-in-out infinite alternate}@keyframes req{0%{transform:scaleY(.25)}60%{transform:scaleY(1)}100%{transform:scaleY(.5)}}
+.rad .rspk{transform-box:fill-box;transform-origin:center;animation:rspk .45s ease-in-out infinite alternate}@keyframes rspk{to{transform:scale(1.06)}}
