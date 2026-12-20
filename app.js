@@ -51,7 +51,7 @@ const itemLink=i=>kindOf(i)==="external"?`href="${esc(safeUrl(i.url))}" target="
 function bookCard(i){const p=pct(i),on=openable(i),sub=[i.level,i.part,i.unit,i.lesson].filter(Boolean).join(" · "),tag=on||S.admin?"a":"div";
  return `<${tag} class="bk${on?"":" off"}" ${tag==="a"?(on?itemLink(i):`href="#i-${esc(i.id)}"`):""}>${cover(i)}<b class="ar">${esc(i.title)}</b>${sub&&!i.bookNo?`<small class="ar">${esc(sub)}</small>`:""}${hiddenTag(i.published===false)}${i.sample?`<span class="tag gold">${esc(t("sample"))}</span>`:""}${on?"":`<span class="tag">${esc(t("bookSoon"))}</span>`}${on&&i.locked?`<span class="tag red">${ic("lock")} ${esc(t("lockT"))}</span>`:""}${p?`<div class="pbar" role="img" aria-label="${esc(t("prog"))} ${p}%"><i style="width:${p}%"></i></div>`:""}</${tag}>`}
 function featCard(i){const p=pct(i),ext=kindOf(i)==="external",s=S.sections.find(x=>x.id===i.sectionId);
- return `<article class="feat"><a class="cvl" ${itemLink(i)} tabindex="-1" aria-hidden="true">${cover(i)}</a><div><span class="tag">${esc(L(s&&s.name))}</span><h3 class="ar">${esc(i.title)}</h3><p>${esc(i.locked?t("lockN"):L(i.desc))}</p>${p?`<div class="pbar" role="img" aria-label="${esc(t("prog"))} ${p}%"><i style="width:${p}%"></i></div>`:""}<a class="btn sm" ${itemLink(i)}>${ic(ext?"ext":"book")} ${esc(ext?t("openNew"):p&&p<100?t("cont"):t("read"))}</a></div></article>`}
+ return `<article class="feat"><a class="cvl" ${itemLink(i)} tabindex="-1" aria-hidden="true">${cover(i)}</a><div><span class="tag">${esc(L(s&&s.name))}</span><h3 class="ar">${esc(i.title)}</h3>${S.lang!=="ar"&&(L(i.altL)||i.alt)?`<small class="ftr" dir="auto">${esc(L(i.altL)||i.alt)}</small>`:""}<p>${esc(i.locked?t("lockN"):L(i.desc))}</p>${p?`<div class="pbar" role="img" aria-label="${esc(t("prog"))} ${p}%"><i style="width:${p}%"></i></div>`:""}<a class="btn sm" ${itemLink(i)}>${ic(ext?"ext":"book")} ${esc(ext?t("openNew"):p&&p<100?t("cont"):t("read"))}</a></div></article>`}
 const personRow=p=>`<div class="cp1"><b>${esc(p.name)}</b><a class="cc tel" href="tel:+${p.n}" aria-label="${esc(t("call")+" — "+p.name)}" title="${esc(t("call"))}">${ic("phone","ico fill")}</a><a class="cc wa" href="https://wa.me/${p.n}" target="_blank" rel="noopener" aria-label="${esc("WhatsApp — "+p.name)}" title="WhatsApp">${ic("wa","ico fill")}</a></div>`;
 function links(){const c=S.settings,o=[];if(c.email)o.push(["Email","mailto:"+c.email]);
  [["website","Website"],["youtube","YouTube"],["telegram","Telegram"],["x","X"],["facebook","Facebook"]].forEach(([k,l])=>{if(safeUrl(c[k]))o.push([l,c[k]])});return o}
@@ -114,11 +114,11 @@ const arch=()=>`<div class="arch"><svg viewBox="0 0 400 420" aria-hidden="true">
 /* موقع المعهد على الخريطة */
 const place=()=>{const u=safeUrl(S.settings.map);return u?`<section class="loc"><div class="wrap"><div class="lcard"><span class="badge">${ic("pin")}</span><div><h2>${esc(t("locT"))}</h2><p>${esc(t("locA"))}</p></div><a class="btn gold" href="${esc(u)}" target="_blank" rel="noopener">${ic("pin")} ${esc(t("locB"))}</a></div></div></section>`:""};
 function vHome(){
- const fe=pubItems().filter(openable).sort((a,b)=>(pct(b)%100>0)-(pct(a)%100>0)||(a.order||0)-(b.order||0)).slice(0,4);
+ const fe=pubItems().filter(openable).sort((a,b)=>(pct(b)%100>0)-(pct(a)%100>0)||(a.order||0)-(b.order||0)).slice(0,12);
  const first=pubItems().find(i=>i.type==="interactive"),c=S.settings,apps=[["Android",safeUrl(c.apk)],["iPhone",safeUrl(c.ios)]].filter(x=>x[1]);
  return `<section class="hero">${bridge()}<div class="wrap hw"><div class="ht"><h1>${esc(t("heroT"))}</h1><p>${esc(t("missionP"))}</p><div class="acts">${first?`<a class="btn gold" href="#i-${esc(first.id)}">${ic("book")} ${esc(t("startL"))}</a>`:""}<a class="btn ghost" href="#library">${esc(t("explore"))}</a><a class="btn ghost" href="#join">${esc(J.text("sB"))}</a></div></div>${arch()}</div></section>
  ${place()}
- ${fe.length?`<section class="band"><div class="wrap"><div class="sh"><div><h2>${esc(t("avail"))}</h2><p>${esc(t("availS"))}</p></div></div><div class="feats">${fe.map(featCard).join("")}</div></div></section>`:""}
+ ${fe.length?`<section class="band"><div class="wrap"><div class="sh"><div><h2>${esc(t("avail"))}</h2><p>${esc(t("availS"))}</p></div></div><div class="feats" tabindex="0" aria-roledescription="carousel" aria-label="${esc(t("avail"))}">${fe.map(featCard).join("")}</div>${fe.length>1?`<div class="fdots">${fe.map((x,n)=>`<button type="button" data-fd="${n}" aria-label="${n+1} / ${fe.length}"${n?"":` aria-current="true"`}></button>`).join("")}</div>`:""}</div></section>`:""}
  ${V.list&&V.list.length?`<section class="band" style="padding-top:0"><div class="wrap"><div class="sh"><div><h2>${esc(t("vids"))}</h2><p>${esc(t("vidsS"))}</p></div><a class="more" href="#videos">${esc(t("vidAll"))}</a></div><div class="vts">${V.list.slice(0,4).map(vidTile).join("")}</div></div></section>`:""}
  <section class="band alt"><div class="wrap"><div class="sh"><div><h2>${esc(t("libT"))}</h2><p>${esc(t("libS"))}</p></div><a class="more" href="#library">${esc(t("explore"))}</a></div>${secGrid()}</div></section>
  ${J.band()}
@@ -469,3 +469,25 @@ applyTheme(store.get("theme")||"navy");
 loadVids();render(1);
 document.fonts&&document.fonts.ready.then(()=>{ticker.k="";ticker()});
 }
+
+/* «متاح الآن»: شريط أفقي يُمرَّر بالإصبع، ويتقدّم وحده بطاقةً بطاقة كل ٤ ثوانٍ.
+   يتوقف عند اللمس أو مرور الفأرة ثم يعود بعد ٦ ثوانٍ، ولا يتحرك وهو خارج الشاشة أو مع خيار «تقليل الحركة». */
+(function(){
+ const RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;let idle=0,hover=false;
+ const track=()=>document.querySelector(".feats");
+ const cards=tr=>[...tr.children];
+ const rtl=tr=>getComputedStyle(tr).direction==="rtl";
+ const off=(tr,c)=>{const a=tr.getBoundingClientRect(),b=c.getBoundingClientRect();return rtl(tr)?b.right-a.right:b.left-a.left};
+ const cur=tr=>{let k=0,m=1e9;cards(tr).forEach((c,n)=>{const d=Math.abs(off(tr,c));if(d<m){m=d;k=n}});return k};
+ const go=(tr,n)=>{const c=cards(tr)[n];if(c)tr.scrollBy({left:off(tr,c),behavior:RM?"auto":"smooth"})};
+ const dots=tr=>{const k=cur(tr);document.querySelectorAll(".fdots button").forEach((b,n)=>{if(n===k)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")})};
+ const hold=()=>{idle=Date.now()};
+ ["pointerdown","touchstart","wheel","keydown","focusin"].forEach(e=>document.addEventListener(e,ev=>{if(ev.target.closest&&ev.target.closest(".feats,.fdots"))hold()},{passive:true}));
+ document.addEventListener("mouseover",e=>{hover=!!(e.target.closest&&e.target.closest(".feats"))},{passive:true});
+ document.addEventListener("scroll",e=>{if(e.target.classList&&e.target.classList.contains("feats"))dots(e.target)},{capture:true,passive:true});
+ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-fd]");if(!b)return;const tr=track();if(tr){hold();go(tr,+b.dataset.fd)}});
+ setInterval(()=>{const tr=track();if(RM||!tr||hover||document.hidden||Date.now()-idle<6000)return;
+  const n=cards(tr).length;if(n<2||tr.scrollWidth<=tr.clientWidth+4)return;
+  const r=tr.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+  const atEnd=Math.abs(tr.scrollLeft)+tr.clientWidth>=tr.scrollWidth-4;go(tr,atEnd?0:(cur(tr)+1)%n)},4000);
+})();

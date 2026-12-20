@@ -429,3 +429,15 @@ body.imm :is(.top,.tk,.mnav,.ph){display:none}
 .loc{padding:26px 0 0}.lcard{display:flex;align-items:center;gap:20px;background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:20px 24px;box-shadow:0 8px 26px rgba(0,0,0,.08)}.lcard>div{flex:1;min-width:0}.lcard h2{font-size:25px}.lcard p{color:var(--soft);margin-top:2px}.lcard .badge,.lcard .btn{flex:none}
 .fpin{display:inline-flex;gap:8px;align-items:center;min-height:44px;color:inherit;text-decoration:none}.fpin span{text-decoration:underline;text-underline-offset:5px}.fpin .ico{color:var(--gold);flex:none}
 @media(max-width:700px){.lcard{flex-wrap:wrap;gap:14px;padding:18px}.lcard .btn{width:100%}}
+
+/* «متاح الآن» شريط أفقي يُمرَّر */
+.feats{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding:4px 2px 10px;margin-inline:-2px;-webkit-overflow-scrolling:touch}
+.feats::-webkit-scrollbar{display:none}
+.feats:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:16px}
+.feats>.feat{flex:0 0 min(460px,86%);scroll-snap-align:start}
+.feat p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.fdots{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.fdots button{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:var(--line);cursor:pointer;transition:width .2s,background .2s}
+.fdots button[aria-current]{width:24px;border-radius:5px;background:var(--gold)}
+@media(max-width:600px){.feats>.feat{flex-basis:86%}}
+.feat .ftr{display:block;margin-top:-4px;color:var(--soft);font-size:14.5px;font-weight:600;line-height:1.5}

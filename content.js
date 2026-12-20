@@ -168,6 +168,13 @@ window.JISR_CONTENT = {
    "locked": true,
    "title": "العربية بين يديك: الكتاب الأول – الجزء الأول",
    "alt": "Arabic Between Your Hands — Book 1, Part 1",
+   "altL": {
+    "en": "Arabic Between Your Hands — Book 1, Part 1",
+    "ru": "Арабский язык перед тобой — Книга 1, часть 1",
+    "fr": "L'arabe entre tes mains — Livre 1, partie 1",
+    "uz": "Arab tili qoʻllaringizda — 1-kitob, 1-qism",
+    "tr": "el-Arabiyyetü Beyne Yedeyk — 1. Kitap, 1. Bölüm"
+   },
    "author": "عبد الرحمن الفوزان وآخرون",
    "level": "الكتاب الأول",
    "part": "الجزء الأول",
@@ -221,6 +228,13 @@ window.JISR_CONTENT = {
    "locked": true,
    "title": "العربية بين يديك: الكتاب الثاني – الجزء الأول",
    "alt": "Arabic Between Your Hands — Book 2, Part 1",
+   "altL": {
+    "en": "Arabic Between Your Hands — Book 2, Part 1",
+    "ru": "Арабский язык перед тобой — Книга 2, часть 1",
+    "fr": "L'arabe entre tes mains — Livre 2, partie 1",
+    "uz": "Arab tili qoʻllaringizda — 2-kitob, 1-qism",
+    "tr": "el-Arabiyyetü Beyne Yedeyk — 2. Kitap, 1. Bölüm"
+   },
    "author": "عبد الرحمن الفوزان وآخرون",
    "level": "الكتاب الثاني",
    "part": "الجزء الأول",
@@ -363,6 +377,13 @@ window.JISR_CONTENT = {
    "locked": true,
    "title": "الكتاب التمهيدي",
    "alt": "The Preliminary Book",
+   "altL": {
+    "en": "The Preliminary Book",
+    "ru": "Вводная книга",
+    "fr": "Le livre préparatoire",
+    "uz": "Tayyorlov kitobi",
+    "tr": "Hazırlık Kitabı"
+   },
    "author": "د. محمد عادل حسن، بمساعدة فريق عمل جسر الفصحى",
    "level": "المستوى التمهيدي",
    "part": "",
