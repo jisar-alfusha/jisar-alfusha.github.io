@@ -465,3 +465,21 @@ body.full{padding-bottom:0!important}
 .brand .role{display:inline-block;margin-top:3px;padding:1px 10px;border-radius:999px;background:var(--gold);color:#1b1404;font-style:normal;font-size:12.5px;font-weight:700;line-height:1.5;white-space:nowrap}
 .brand [hidden]{display:none!important}
 @media(max-width:480px){.brand .role{font-size:11px;padding:0 8px;margin-top:2px}}
+
+/* FushaTube strip on the home page */
+.ftb{background:#0f0f0f;color:#f1f1f1}
+.ftb .sh p{color:#bbb}
+.ftb h2{color:#fff;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ftlogo{display:inline-grid;place-items:center;width:40px;height:28px;border-radius:8px;background:#c8243f}
+.ftlogo svg{width:18px;height:18px;color:#fff;fill:#fff}
+.ftprem{font-size:11px;font-weight:700;padding:3px 7px;border-radius:5px;color:#1a1200;background:linear-gradient(135deg,#e9c46a,#c49a2c)}
+.ftrow{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:thin}
+.ftv{flex:none;width:min(260px,70vw);scroll-snap-align:start;color:#f1f1f1;text-decoration:none}
+.ftth{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222}
+.ftth img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.ftv:hover .ftth img{transform:scale(1.05)}
+.ftth em{position:absolute;bottom:6px;inset-inline-end:6px;background:rgba(0,0,0,.8);color:#fff;font:600 12px/1 sans-serif;font-style:normal;padding:3px 5px;border-radius:4px}
+.ftth i{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .2s;background:rgba(0,0,0,.25)}
+.ftth i svg{width:46px;height:46px;color:#fff;fill:#fff}
+.ftv:hover .ftth i,.ftv:focus-visible .ftth i{opacity:1}
+.ftv b{display:block;margin-top:8px;font-size:15px;line-height:1.5}
