@@ -46,8 +46,10 @@ const ARN=["","١","٢","٣","٤","٥","٦","٧","٨","٩"];
 function cover(i){const c=safeUrl(i.cover),bn=+i.bookNo||0,lock=i.locked?`<span class="lk" title="${esc(t("lockT"))}">${ic("lock")}</span>`:"";
  if(c)return `<div class="cov"><img src="${esc(c)}" alt="" loading="lazy">${lock}</div>`;
  return `<div class="cov t${bn?(bn-1)%4:0}"><div class="cin"><img src="logo-sm.webp" alt="" width="240" height="195"><span class="cs ar">${esc(bn&&i.series?i.series:i.title)}</span>${bn?`<span class="cn">${ARN[bn]||bn}</span><span class="cb ar">${esc(i.part||i.level||"")}</span>`:`<span class="cb ar">${esc(i.lesson||i.unit||"")}</span>`}</div>${lock}</div>`}
-const itemHref=i=>kindOf(i)==="external"&&!i.vids?{h:safeUrl(i.url),x:' target="_blank" rel="noopener noreferrer"'}:{h:"#i-"+i.id,x:""};
-const itemLink=i=>kindOf(i)==="external"&&!i.vids?`href="${esc(safeUrl(i.url))}" target="_blank" rel="noopener noreferrer"`:`href="#i-${esc(i.id)}"`;
+/* the owner (signed in, books code saved) opens protected books straight from the platform: personal link #k=CODE */
+const bkU=(i,u)=>{const k=i.locked&&u&&MEM.bookKey&&MEM.bookKey();return k?u.replace(/#.*$/,"")+"#k="+encodeURIComponent(k):u};
+const itemHref=i=>kindOf(i)==="external"&&!i.vids?{h:bkU(i,safeUrl(i.url)),x:' target="_blank" rel="noopener noreferrer"'}:{h:"#i-"+i.id,x:""};
+const itemLink=i=>kindOf(i)==="external"&&!i.vids?`href="${esc(bkU(i,safeUrl(i.url)))}" target="_blank" rel="noopener noreferrer"`:`href="#i-${esc(i.id)}"`;
 function bookCard(i){const p=pct(i),on=openable(i),sub=[i.level,i.part,i.unit,i.lesson].filter(Boolean).join(" · "),tag=on||S.admin?"a":"div";
  return `<${tag} class="bk${on?"":" off"}" ${tag==="a"?(on?itemLink(i):`href="#i-${esc(i.id)}"`):""}>${cover(i)}<b class="ar">${esc(i.title)}</b>${sub&&!i.bookNo?`<small class="ar">${esc(sub)}</small>`:""}${hiddenTag(i.published===false)}${i.sample?`<span class="tag gold">${esc(t("sample"))}</span>`:""}${on?"":`<span class="tag">${esc(t("bookSoon"))}</span>`}${on&&i.locked?`<span class="tag red">${ic("lock")} ${esc(t("lockT"))}</span>`:""}${p?`<div class="pbar" role="img" aria-label="${esc(t("prog"))} ${p}%"><i style="width:${p}%"></i></div>`:""}</${tag}>`}
 function featCard(i){const p=pct(i),ext=kindOf(i)==="external",s=S.sections.find(x=>x.id===i.sectionId);
@@ -142,7 +144,7 @@ function vItem(id){
  const meta=[["level",i.level],["part",i.part],["unit",i.unit],["lesson",i.lesson],["author",i.author]].filter(x=>x[1]);
  const head=pageHead(i.title,L(i.desc),[["#library",t("lib")],["#s-"+s.id,L(s.name)],["",i.title]],`<div class="tags">${i.sample?`<span class="tag gold">${esc(t("sample"))}</span>`:""}${meta.map(([a,b])=>`<span class="tag">${esc(t(a))}: <span class="ar">${esc(b)}</span></span>`).join("")}</div><div class="acts"><button class="btn ghost sm" data-a="fav" data-i="${esc(i.id)}" aria-pressed="${fav}">${ic("star")} <span>${esc(fav?t("favR"):t("favA"))}</span></button>${S.admin?`<button class="btn ghost sm" data-a="editItem" data-i="${esc(i.id)}">${esc(t("edit"))}</button>`:""}</div>`,"ar");
  if(k==="native")return head+`<section class="pgb"><div class="wrap reader" id="rd"></div></section>`;
- const u=safeUrl(i.url),au=safeUrl(i.audio);let body;
+ const u=bkU(i,safeUrl(i.url)),au=safeUrl(i.audio);let body;
  if(i.vids&&typeof i.vids==="object"&&u){const vv=safeUrl(i.vids[S.lang]||i.vids.en||i.vids.ar);body=`<div style="max-width:900px;margin:0 auto">${vv?`<video class="media" src="${esc(vv)}" poster="${esc(vv.replace(/\.mp4$/,".jpg"))}" controls autoplay muted playsinline preload="metadata"></video>`:""}<p style="text-align:center;margin-top:16px"><a class="btn gold" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${ic("ext")} ${esc(t("open"))}</a></p></div>`}
  else if(k==="internal"){
   if(i.type==="pdf"||i.type==="book")body=`<div class="reader"><div><div class="rtool" id="pt"></div><div id="pv"><p class="muted">${esc(t("pdfLoad"))}</p></div></div><aside class="side"><div class="panel"><h3>${esc(t("find"))}</h3><form id="pf" style="display:flex;gap:6px"><input class="sel" style="flex:1" id="pq" aria-label="${esc(t("find"))}"><button class="btn sm" aria-label="${esc(t("search"))}">${ic("search")}</button></form><div id="pr" class="res" style="margin-top:10px"></div></div></aside></div>`;

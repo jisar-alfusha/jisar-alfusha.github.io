@@ -35,6 +35,8 @@ export const watchUsers=(f,err)=>F.onSnapshot(F.collection(db,"users"),s=>f(rows
 export const watchIndex=(f,err)=>F.onSnapshot(ref(...INDEX),s=>f(parse(s)),err);
 export const watchMine=(f,err)=>F.onSnapshot(F.query(F.collection(db,"requests"),F.where("uid","==",me().uid)),s=>f(rows(s)),err);
 export const watchPending=(f,err)=>F.onSnapshot(F.query(F.collection(db,"requests"),F.where("status","==","pending")),s=>f(rows(s)),err);
+export async function getBooksKey(){try{const s=await F.getDoc(ref("meta","books"));return s.exists()?String(s.data().code||""):""}catch(e){return ""}}
+export const setBooksKey=code=>F.setDoc(ref("meta","books"),{code});
 export async function getVideo(id){const s=await F.getDoc(ref("videos",id));return s.exists()?{id,...s.data()}:null}
 
 /* طلبات المعلم */
