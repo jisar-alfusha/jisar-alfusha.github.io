@@ -100,11 +100,13 @@ function checkVideo(f){const id=f.dataset.i,q=V.full[id];let s=0;q.forEach((x,n)
 
 const J=window.JISR_JOIN;J.init({lang:()=>S.lang,t,esc,ic,pageHead:(...a)=>pageHead(...a),fb:FB});
 
+/* under the institute name: «أنت المالك / أنت عضو / أنت معلم» for whoever is signed in */
+function roleTag(){const el=$("#bRole");if(!el)return;const k=MEM.role?MEM.role():"";el.textContent=k?MEM.text(k):"";el.hidden=!k;$("#bTag").hidden=!!k}
 /* الأعضاء: member.js */
 const MEM=window.JISR_MEM;
 const lsKeys=p=>Object.keys(localStorage).filter(k=>k.startsWith("jisr."+p)).map(k=>k.slice(5));
 MEM.init({lang:()=>S.lang,t,esc,ic,toast,store,pageHead:(...a)=>pageHead(...a),redraw:()=>render(1),
- changed(){const [k,...r]=(location.hash||"#home").slice(1).split("-"),v=k==="v"&&(V.list||[]).find(x=>x.id===r.join("-"));if(["home","member","account","videos"].includes(k)||(v&&v.mem))if(S.view)render(1)},
+ changed(){roleTag();const [k,...r]=(location.hash||"#home").slice(1).split("-"),v=k==="v"&&(V.list||[]).find(x=>x.id===r.join("-"));if(["home","member","account","videos"].includes(k)||(v&&v.mem))if(S.view)render(1)},
  getProg(){const o={favs:S.prefs.favs,p:{},v:{}};lsKeys("p_").forEach(k=>o.p[k.slice(2)]=store.get(k));lsKeys("vq_").forEach(k=>o.v[k.slice(3)]=store.get(k));return o},
  setProg(o){const w=(k,v)=>{try{localStorage.setItem("jisr."+k,JSON.stringify(v))}catch(e){}};S.prefs.favs=o.favs.filter(x=>typeof x==="string");w("prefs",S.prefs);for(const k in o.p){w("p_"+k,o.p[k]);if(S.items.some(i=>i.id===k))S.prog[k]=o.p[k]}for(const k in o.v)w("vq_"+k,o.v[k])},
  clearProg(){[...lsKeys("p_"),...lsKeys("vq_"),"prefs"].forEach(store.del);S.prefs={favs:[]};S.prog={}}});
@@ -347,7 +349,7 @@ function shell(){
  const h=document.documentElement,ar=S.lang==="ar";h.lang=S.lang;h.dir=ar?"rtl":"ltr";
  const hs=(location.hash||"#home").slice(1),cur=hs.split("-")[0],at=k=>cur===k||(k==="videos"&&cur==="v")||(k==="library"&&(cur==="s"||cur==="i"))?'aria-current="page"':"";
  const lab=(q,k)=>{$(q).setAttribute("aria-label",t(k));$(q).title=t(k)};
- $("#skip").textContent=t("skip");$("#bName").textContent=t("name");$("#bTag").textContent=t("tag");$("#lgN").textContent=LN[S.lang];$("#lgN").dataset.c=ar?"ع":S.lang.toUpperCase();
+ $("#skip").textContent=t("skip");$("#bName").textContent=t("name");$("#bTag").textContent=t("tag");roleTag();$("#lgN").textContent=LN[S.lang];$("#lgN").dataset.c=ar?"ع":S.lang.toUpperCase();
  lab("#back","back");lab("#thB","themeT");lab("#fsB","fullT");lab("#fsX","fullX");lab("#ctB","contact");lab("#acB","account");const iB=$("#inB");iB.setAttribute("aria-label",iB.title=MEM.text("title"));cur==="member"?iB.setAttribute("aria-current","page"):iB.removeAttribute("aria-current");$("#lgB").setAttribute("aria-label",t("prefLang")+": "+LN[S.lang]);
  $("#back").hidden=hs==="home"||!hs;const pp=people();$("#ctB").hidden=!pp.length;
  const N=[["home","home","home"],["library","lib","lib"],["search","search","search"]],NV=[...N.slice(0,2),["videos","vidsNav","video"],["join",J.text("nav"),"columns"],N[2]];
