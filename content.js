@@ -464,7 +464,7 @@ window.JISR_CONTENT = {
    "type": "link",
    "published": true,
    "order": 1,
-   "locked": false,
+   "locked": true,
    "title": "باحث جسر الفصحى الذكي",
    "alt": "Jisr Al-Fusha Smart Finder",
    "altL": {
@@ -479,7 +479,7 @@ window.JISR_CONTENT = {
    "part": "",
    "unit": "",
    "lesson": "",
-   "url": "files/finder/index.html",
+   "url": "https://jisr-finder.pages.dev/",
    "cover": "",
    "audio": "",
    "vids": {
