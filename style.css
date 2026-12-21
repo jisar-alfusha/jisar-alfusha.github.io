@@ -451,3 +451,12 @@ body.imm :is(.top,.tk,.mnav,.ph){display:none}
 .rad .rtip{animation:rblink 1.6s steps(1) infinite}
 .rad .req rect{transform-box:fill-box;transform-origin:50% 100%;animation:req .9s ease-in-out infinite alternate}@keyframes req{0%{transform:scaleY(.25)}60%{transform:scaleY(1)}100%{transform:scaleY(.5)}}
 .rad .rspk{transform-box:fill-box;transform-origin:center;animation:rspk .45s ease-in-out infinite alternate}@keyframes rspk{to{transform:scale(1.06)}}
+
+/* full screen button: hides the browser bars (where allowed) and the platform's top bar, ticker and bottom bar */
+body.full :is(.top,.tk,.mnav){display:none}
+body.full{padding-bottom:0!important}
+#fsX{position:fixed;z-index:60;top:calc(10px + env(safe-area-inset-top));inset-inline-end:10px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--head);opacity:.55;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+#fsX:hover,#fsX:focus-visible{opacity:1}
+#fsX[hidden]{display:none}
+#fsX .ico{width:22px;height:22px}
+@media print{#fsX{display:none}}

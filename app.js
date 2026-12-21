@@ -346,7 +346,7 @@ function shell(){
  const hs=(location.hash||"#home").slice(1),cur=hs.split("-")[0],at=k=>cur===k||(k==="videos"&&cur==="v")||(k==="library"&&(cur==="s"||cur==="i"))?'aria-current="page"':"";
  const lab=(q,k)=>{$(q).setAttribute("aria-label",t(k));$(q).title=t(k)};
  $("#skip").textContent=t("skip");$("#bName").textContent=t("name");$("#bTag").textContent=t("tag");$("#lgN").textContent=LN[S.lang];$("#lgN").dataset.c=ar?"ع":S.lang.toUpperCase();
- lab("#back","back");lab("#thB","themeT");lab("#ctB","contact");lab("#acB","account");const iB=$("#inB");iB.setAttribute("aria-label",iB.title=MEM.text("title"));cur==="member"?iB.setAttribute("aria-current","page"):iB.removeAttribute("aria-current");$("#lgB").setAttribute("aria-label",t("prefLang")+": "+LN[S.lang]);
+ lab("#back","back");lab("#thB","themeT");lab("#fsB","fullT");lab("#fsX","fullX");lab("#ctB","contact");lab("#acB","account");const iB=$("#inB");iB.setAttribute("aria-label",iB.title=MEM.text("title"));cur==="member"?iB.setAttribute("aria-current","page"):iB.removeAttribute("aria-current");$("#lgB").setAttribute("aria-label",t("prefLang")+": "+LN[S.lang]);
  $("#back").hidden=hs==="home"||!hs;const pp=people();$("#ctB").hidden=!pp.length;
  const N=[["home","home","home"],["library","lib","lib"],["search","search","search"]],NV=[...N.slice(0,2),["videos","vidsNav","video"],["join",J.text("nav"),"columns"],N[2]];
  $("#nav").innerHTML=[...NV,...(S.admin?[["admin","admin","gear"]]:[])].map(([r,k,i])=>`<a href="#${r}" ${at(r)}>${ic(i)}${esc(t(k))}</a>`).join("");
@@ -440,6 +440,13 @@ document.addEventListener("keydown",e=>{
  if(e.target.id==="pgo"&&e.key==="Enter"){const n=+e.target.value;if(n>=1&&n<=R.pdf.doc.numPages){R.pdf.n=n;drawPdf()}return}
  if(!R.pdf&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&(e.key==="ArrowLeft"||e.key==="ArrowRight"))goPage(R.page+((e.key==="ArrowLeft")===(S.lang==="ar")?1:-1))});
 $("#back").addEventListener("click",()=>{const [k,...r]=location.hash.slice(1).split("-"),it=k==="i"&&find("items",r.join("-"));location.hash=k==="v"?"videos":it?"s-"+it.sectionId:k==="s"?"library":"home"});
+/* ملء الشاشة: يخفي أشرطة المتصفح (حيث يسمح) وشريط المنصة العلوي والأخبار والشريط السفلي */
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function setFull(on){document.body.classList.toggle("full",on);$("#fsX").hidden=!on;$("#fsB").setAttribute("aria-pressed",on)}
+ACT.full=()=>{const on=!document.body.classList.contains("full");setFull(on);const d=document.documentElement;
+ if(on){const r=d.requestFullscreen||d.webkitRequestFullscreen;if(r&&!fsEl())try{const p=r.call(d,{navigationUI:"hide"});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+ else if(fsEl()){const x=document.exitFullscreen||document.webkitExitFullscreen;try{const p=x.call(document);if(p&&p.catch)p.catch(()=>{})}catch(e){}}};
+["fullscreenchange","webkitfullscreenchange"].forEach(ev=>document.addEventListener(ev,()=>{if(!fsEl()&&document.body.classList.contains("full"))setFull(false)}));
 addEventListener("hashchange",()=>{closePop();closeModal();document.body.classList.remove("imm");render()});
 new ResizeObserver(()=>document.documentElement.style.setProperty("--hh",$(".top").offsetHeight+"px")).observe($(".top"));
 

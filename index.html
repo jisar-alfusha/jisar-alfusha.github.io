@@ -38,6 +38,7 @@
   <nav class="nav" id="nav"></nav>
   <div class="tools">
    <button type="button" class="ib wide" id="lgB" data-pop="lang" aria-haspopup="true" aria-expanded="false"><svg class="ico"><use href="#i-globe"/></svg><span id="lgN">العربية</span></button>
+   <button type="button" class="ib" id="fsB" data-a="full"><svg class="ico"><use href="#i-expand"/></svg></button>
    <button type="button" class="ib thb" id="thB" data-pop="theme" aria-haspopup="true" aria-expanded="false"><svg class="ico"><use href="#i-palette"/></svg></button>
    <button type="button" class="ib big" id="ctB" data-pop="contact" aria-haspopup="true" aria-expanded="false"><svg class="ico fill"><use href="#i-phone"/></svg></button>
    <a class="ib" id="inB" href="#member"><svg class="ico"><use href="#i-login"/></svg></a>
@@ -53,9 +54,12 @@
 <footer id="foot"></footer>
 <nav class="mnav" id="mnav"></nav>
 <div id="ov"></div>
+<button type="button" id="fsX" data-a="full" hidden><svg class="ico"><use href="#i-shrink"/></svg></button>
 <div id="say" role="status" aria-live="polite"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+ <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H5v-9"/><path d="M10 20v-6h4v6"/></symbol>
  <symbol id="i-lib" viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-.8 2 15.6-3.5.8z"/></symbol>
