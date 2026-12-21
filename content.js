@@ -497,6 +497,40 @@ window.JISR_CONTENT = {
     "tr": "Herhangi bir fiil ya da isim yazın; çekimleri, çoğulları ve kalıpları tek tabloda görünsün. Tek dokunuşla çeviri ve PDF çıktısı."
    },
    "ts": 1797844870969
+  },
+  {
+   "id": "ajurr1",
+   "sectionId": "ajurrumiyyah",
+   "type": "link",
+   "published": true,
+   "order": 1,
+   "locked": true,
+   "title": "شرح الآجرومية للشيخ ابن عثيمين",
+   "alt": "Explanation of Al-Ājurrūmiyyah (Ibn ʿUthaymīn)",
+   "altL": {
+    "en": "Explanation of Al-Ājurrūmiyyah (Ibn ʿUthaymīn)",
+    "ru": "Толкование «Аль-Аджуррумии» (Ибн Усаймин)",
+    "fr": "Explication de l'Ājurrūmiyya (Ibn ʿUthaymīn)",
+    "uz": "«Ojurrumiya» sharhi (Ibn Usaymin)",
+    "tr": "el-Âcurrûmiyye Şerhi (İbn Useymîn)"
+   },
+   "author": "د. محمد عادل حسن",
+   "level": "",
+   "part": "",
+   "unit": "",
+   "lesson": "",
+   "url": "https://dr-mohamed-adel-ajurrumiyya.pages.dev/",
+   "cover": "",
+   "audio": "",
+   "desc": {
+    "ar": "شرح متن الآجرومية للشيخ ابن عثيمين على هيئة شجرة النحو: خريطة الكتاب وشجرته، والأبواب وفروعها بالأمثلة والإعراب والتدريبات. «الكلام وأقسامه» و«إعراب جزء عمّ» مفتوحان للجميع، وباقي الدروس برمز دخول.",
+    "en": "Ibn ʿUthaymīn's explanation of the Ājurrūmiyyah as a grammar tree: the book map and tree, chapters and branches with examples, parsing and exercises. «Speech and its parts» and «Parsing Juz ʿAmma» are open to all; the other lessons need an access code.",
+    "ru": "Толкование «Аль-Аджуррумии» шейха Ибн Усаймина в виде дерева грамматики: карта и древо книги, главы и ветви с примерами, иъраб и упражнения. «Речь и её части» и «Иъраб джуза Амма» открыты всем, остальные уроки — по коду доступа.",
+    "fr": "L'explication de l'Ājurrūmiyya par Ibn ʿUthaymīn sous forme d'arbre de grammaire : carte et arbre du livre, chapitres et branches avec exemples, analyse et exercices. « La parole et ses parties » et « l'analyse du Juz ʿAmma » sont libres ; les autres leçons demandent un code d'accès.",
+    "uz": "Ibn Usayminning «Ojurrumiya» sharhi nahv daraxti shaklida: kitob xaritasi va daraxti, boblar va shoxlar misollar, eʼrob va mashqlar bilan. «Kalom va uning qismlari» hamda «Amma pori eʼrobi» hammaga ochiq, qolgan darslar kirish kodi bilan.",
+    "tr": "İbn Useymîn'in el-Âcurrûmiyye şerhi nahiv ağacı biçiminde: kitabın haritası ve ağacı, örnekler, i'râb ve alıştırmalarla konular ve dalları. «Kelâm ve kısımları» ile «Amme cüzünün i'râbı» herkese açık; diğer dersler erişim koduyla."
+   },
+   "ts": 1797856860904
   }
  ],
  "news": [
