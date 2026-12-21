@@ -148,6 +148,7 @@ function vItem(id){
   else if(i.type==="video")body=`<video class="media" src="${esc(u)}" controls preload="metadata" playsinline></video>`;
   else if(i.type==="audio")body=`<div class="panel"><audio src="${esc(u)}" controls preload="metadata" style="width:100%"></audio></div>`;
   else if(i.type==="image")body=`<img src="${esc(u)}" alt="${esc(i.title)}" style="border-radius:12px">`;
+  else if(i.vids&&typeof i.vids==="object"){const vv=safeUrl(i.vids[S.lang]||i.vids.en||i.vids.ar);body=`<div style="max-width:900px;margin:0 auto">${vv?`<video class="media" src="${esc(vv)}" poster="${esc(vv.replace(/\.mp4$/,".jpg"))}" controls autoplay muted playsinline preload="metadata"></video>`:""}<p style="text-align:center;margin-top:16px"><a class="btn gold" href="${esc(u)}" target="_blank" rel="noopener">${ic("ext")} ${esc(t("open"))}</a></p></div>`}
   else body=`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ic("ext")} ${esc(t("open"))}</a>`;
  }else if(k==="external")body=`<div class="feats">${featCard(i)}</div>`;
  else body=`<div class="panel empty"><p>${esc(t("bookSoon"))}</p></div>`;

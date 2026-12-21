@@ -1,9 +1,31 @@
 window.JISR_CONTENT = {
  "sections": [
   {
+   "id": "finder",
+   "icon": "search",
+   "order": 1,
+   "visible": true,
+   "name": {
+    "ar": "باحث جسر الفصحى الذكي",
+    "en": "Jisr Al-Fusha Smart Finder",
+    "ru": "Умный поисковик «Джиср аль-Фусха»",
+    "fr": "Le chercheur intelligent Jisr Al-Fusha",
+    "uz": "Jisr al-Fusho aqlli qidiruvchisi",
+    "tr": "Cisr el-Fusha Akıllı Arama Aracı"
+   },
+   "desc": {
+    "ar": "اكتب أي فعل أو اسم فتظهر لك تصريفاته وجموعه وأوزانه في جدول واحد، مع الترجمة بلمسة وتصدير PDF.",
+    "en": "Type any verb or noun to see its conjugations, plurals and patterns in one table, with one-tap translation and PDF export.",
+    "ru": "Введите любой глагол или имя — и увидите спряжения, множественное число и модели в одной таблице, с переводом одним касанием и экспортом в PDF.",
+    "fr": "Tapez un verbe ou un nom pour voir ses conjugaisons, pluriels et schèmes dans un seul tableau, avec traduction d’un simple toucher et export PDF.",
+    "uz": "Istalgan feʼl yoki otni yozing — tuslanishi, koʻplik shakllari va vaznlari bitta jadvalda, bir teginishda tarjima va PDF eksporti bilan.",
+    "tr": "Herhangi bir fiil ya da isim yazın; çekimleri, çoğulları ve kalıpları tek tabloda görünsün. Tek dokunuşla çeviri ve PDF çıktısı."
+   }
+  },
+  {
    "id": "prep",
    "icon": "book",
-   "order": 1,
+   "order": 2,
    "visible": true,
    "name": {
     "ar": "الكتب التمهيدية التفاعلية",
@@ -25,7 +47,7 @@ window.JISR_CONTENT = {
   {
    "id": "series",
    "icon": "series",
-   "order": 2,
+   "order": 3,
    "visible": true,
    "name": {
     "ar": "سلسلة العربية بين يديك التفاعلية",
@@ -47,7 +69,7 @@ window.JISR_CONTENT = {
   {
    "id": "ajurrumiyyah",
    "icon": "tree",
-   "order": 3,
+   "order": 4,
    "visible": true,
    "name": {
     "ar": "شجرة النحو (الآجرومية)",
@@ -69,7 +91,7 @@ window.JISR_CONTENT = {
   {
    "id": "callig",
    "icon": "pen",
-   "order": 4,
+   "order": 5,
    "visible": true,
    "name": {
     "ar": "الخط العربي",
@@ -91,7 +113,7 @@ window.JISR_CONTENT = {
   {
    "id": "quran",
    "icon": "quran",
-   "order": 5,
+   "order": 6,
    "visible": true,
    "name": {
     "ar": "القرآن الكريم والتجويد وعلومه",
@@ -113,7 +135,7 @@ window.JISR_CONTENT = {
   {
    "id": "grammar",
    "icon": "tree",
-   "order": 6,
+   "order": 7,
    "visible": true,
    "name": {
     "ar": "النحو والصرف",
@@ -135,7 +157,7 @@ window.JISR_CONTENT = {
   {
    "id": "academic",
    "icon": "columns",
-   "order": 7,
+   "order": 8,
    "visible": true,
    "name": {
     "ar": "المكتبة العلمية والمراجع",
@@ -435,8 +457,47 @@ window.JISR_CONTENT = {
     "tr": "Arapça hazırlık kitabı: yazarın sesiyle 15 ders, alıştırmalar, kelime kartları ve sınavlar. Erişim koduyla korunan etkileşimli sürüm."
    },
    "ts": 1797741222093
+  },
+  {
+   "id": "finder1",
+   "sectionId": "finder",
+   "type": "link",
+   "published": true,
+   "order": 1,
+   "locked": false,
+   "title": "باحث جسر الفصحى الذكي",
+   "alt": "Jisr Al-Fusha Smart Finder",
+   "altL": {
+    "en": "Jisr Al-Fusha Smart Finder",
+    "ru": "Умный поисковик «Джиср аль-Фусха»",
+    "fr": "Le chercheur intelligent Jisr Al-Fusha",
+    "uz": "Jisr al-Fusho aqlli qidiruvchisi",
+    "tr": "Cisr el-Fusha Akıllı Arama Aracı"
+   },
+   "author": "فريق عمل جسر الفصحى",
+   "level": "",
+   "part": "",
+   "unit": "",
+   "lesson": "",
+   "url": "files/finder/index.html",
+   "cover": "",
+   "audio": "",
+   "vids": {
+    "ar": "files/finder/videos/intro-ar.mp4",
+    "en": "files/finder/videos/intro-en.mp4",
+    "ru": "files/finder/videos/intro-ru.mp4",
+    "tr": "files/finder/videos/intro-tr.mp4"
+   },
+   "desc": {
+    "ar": "اكتب أي فعل أو اسم فتظهر لك تصريفاته وجموعه وأوزانه في جدول واحد، مع الترجمة بلمسة وتصدير PDF.",
+    "en": "Type any verb or noun to see its conjugations, plurals and patterns in one table, with one-tap translation and PDF export.",
+    "ru": "Введите любой глагол или имя — и увидите спряжения, множественное число и модели в одной таблице, с переводом одним касанием и экспортом в PDF.",
+    "fr": "Tapez un verbe ou un nom pour voir ses conjugaisons, pluriels et schèmes dans un seul tableau, avec traduction d’un simple toucher et export PDF.",
+    "uz": "Istalgan feʼl yoki otni yozing — tuslanishi, koʻplik shakllari va vaznlari bitta jadvalda, bir teginishda tarjima va PDF eksporti bilan.",
+    "tr": "Herhangi bir fiil ya da isim yazın; çekimleri, çoğulları ve kalıpları tek tabloda görünsün. Tek dokunuşla çeviri ve PDF çıktısı."
+   },
+   "ts": 1797844870969
   }
-
  ],
  "news": [
   {
@@ -469,7 +530,7 @@ window.JISR_CONTENT = {
  "settings": {
   "radio": "https://jisr-alfusha-radio.pages.dev/",
   "map": "https://maps.app.goo.gl/3kHPmkkpSBc5yxTT8",
-    "tiktok": "https://www.tiktok.com/@allisanalfasih",
+  "tiktok": "https://www.tiktok.com/@allisanalfasih",
   "instagram": "https://www.instagram.com/jisr_alfusha/",
   "contacts": [
    {
