@@ -13,6 +13,12 @@ export const me=()=>auth.currentUser;
 export const onUser=f=>A.onAuthStateChanged(auth,f);
 export const login=(e,p)=>A.signInWithEmailAndPassword(auth,e,p);
 export const logout=()=>A.signOut(auth);
+/* فتح فصحى تيوب للمالك وهو مسجَّل فيها: تذكرة تُستعمل مرة واحدة خلال دقيقتين، ولا يخرج رمز الحساب في الرابط */
+export async function openTube(href){
+ const w=window.open("","_blank"),u=new URL(href);let to=href;if(w)w.opener=null;
+ try{const r=await fetch(u.origin+"/api/owner-ticket",{method:"POST",body:await auth.currentUser.getIdToken(),signal:AbortSignal.timeout(9000)}),j=await r.json();
+  if(r.ok&&j.ticket)to=`${u.origin}/#o=${j.ticket}&r=${u.hash.slice(1)||"home"}`}catch(e){}
+ (w||window).location.href=to}
 export const resetPassword=e=>A.sendPasswordResetEmail(auth,e);
 export async function register(name,e,p){const c=await A.createUserWithEmailAndPassword(auth,e,p);await A.updateProfile(c.user,{displayName:name})}
 export async function isAdmin(){try{await F.getDoc(ref("meta","admin"));return true}catch(e){if(e.code==="permission-denied")return false;throw e}}

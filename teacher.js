@@ -62,6 +62,7 @@ function vTeacher(){S.tab=S.tab||"mine";const u=S.user.uid,vids=S.index.filter(v
  return head(`أهلًا، ${esc(S.prof.name)}`,"كل إضافة أو تعديل أو حذف يصل إلى المشرف العام، ويظهر للطلاب بعد موافقته.")+tabs([["mine","فيديوهاتي المنشورة",vids.length],["req","طلباتي",S.mine.filter(r=>r.status==="pending").length]])+
  (S.tab==="mine"?(vids.length?`<div class="vrs">${vids.map(v=>{const w=wait.get(v.id);return row(v,qTag(v.qn)+(w?`<span class="tag gold">طلب ${KIND[w.kind]} بانتظار الموافقة</span>`:""),w?"":btn("edit",v.id,"تعديل")+btn("askDel",v.id,"طلب حذف"))}).join("")}</div>`:empty("لا توجد فيديوهات منشورة لك بعد. أضف أول فيديو، وسيظهر هنا بعد الموافقة."))
  :(req.length?`<div class="vrs">${req.map(r=>row(r,`<span class="tag">${KIND[r.kind]}</span><span class="tag ${r.status==="rejected"?"red":r.status==="pending"?"gold":""}">${STAT[r.status]}</span>`,r.status==="pending"?btn("withdraw",r.id,"سحب الطلب"):"",r.note?`<p>سبب الرفض: ${esc(r.note)}</p>`:"")).join("")}</div>`:empty("لم ترسل أي طلب بعد.")))}
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("#ftb");if(a&&S.admin){e.preventDefault();fb.openTube(a.href)}});
 const newApps=k=>S.apps.filter(a=>a.kind===k&&a.status==="new").length;
 const MODE={online:"عبر الإنترنت",onsite:"حضوريًا في المعهد"},DOC={passport:"جواز السفر",visa:"التأشيرة",cv:"السيرة الذاتية",cert:"المؤهلات والشهادات"};
 const EXT={"application/pdf":"pdf","application/msword":"doc","application/vnd.openxmlformats-officedocument.wordprocessingml.document":"docx","image/jpeg":"jpg"};

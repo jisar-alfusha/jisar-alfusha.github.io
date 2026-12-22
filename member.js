@@ -135,4 +135,4 @@ function init(h){H=h;
    if(m==="reg"){reg=true;try{await fb.register(g("name"),g("email"),f.pass.value);await fb.createMember(g("name"),g("nation"))}finally{reg=false;if(fb.me())on(fb.me())}mode="login"}
    if(m==="new")await fb.createMember(g("name"),g("nation"));
    keep={}}catch(z){err(z)}finally{b.disabled=false}})}
-return{init,view,strip,lock,can,video,dirty,text:x,visit:()=>{if(state==="guest")connect().catch(()=>{})},lang:()=>fb&&fb.setLang(H.lang()),active:()=>state==="active",role:()=>({owner:"rO",active:"rM",staff:"rT"})[state]||"",bookKey:()=>state==="owner"?bk:"",yt:id=>yt[id],keepYt:(id,y)=>{yt[id]=y}}})();
+return{init,view,strip,lock,can,video,dirty,text:x,visit:()=>{if(state==="guest")connect().catch(()=>{})},lang:()=>fb&&fb.setLang(H.lang()),active:()=>state==="active",role:()=>({owner:"rO",active:"rM",staff:"rT"})[state]||"",bookKey:()=>state==="owner"?bk:"",openTube:h=>{if(state!=="owner"||!fb)return false;fb.openTube(h);return true},yt:id=>yt[id],keepYt:(id,y)=>{yt[id]=y}}})();
