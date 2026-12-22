@@ -132,9 +132,10 @@ function vHome(){
 const FT_URL="https://fushatube.pages.dev/";
 /* the owner opens FushaTube already signed in as its owner */
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest(`a[href^="${FT_URL}"]`);if(a&&MEM.openTube&&MEM.openTube(a.href))e.preventDefault()});
-const FT_V=[["j-sara","sara","حلم سارة: رحلة مع اللغة العربية","3:01"],["j-munazara","munazara","مناظرة: التعليم طريق النجاح","2:27"],["j-abed","abed","حوار الدكتور عابد والطالب عبد الرشيد","1:51"],["j-salman","salman","حوار سلمان: أدعية بالإنجليزية والعربية","1:30"],["j-zelim","zelim","حوار زليمخان: أدعية بالروسية والعربية","1:40"],["j-suhail","suhail","حوار سهيل: أدعية بالفرنسية والعربية","1:48"],["j-afaf","afaf","حوار مع الأستاذة عفاف والطالبة خديجة","0:57"]];
+const FT_OLD=[["j-sara","sara","حلم سارة: رحلة مع اللغة العربية","3:01"],["j-munazara","munazara","مناظرة: التعليم طريق النجاح","2:27"],["j-abed","abed","حوار الدكتور عابد والطالب عبد الرشيد","1:51"],["j-salman","salman","حوار سلمان: أدعية بالإنجليزية والعربية","1:30"],["j-zelim","zelim","حوار زليمخان: أدعية بالروسية والعربية","1:40"],["j-suhail","suhail","حوار سهيل: أدعية بالفرنسية والعربية","1:48"],["j-afaf","afaf","حوار مع الأستاذة عفاف والطالبة خديجة","0:57"]];
+const ftVids=()=>HOT.feed.length?HOT.feed.filter(myLang).slice(0,10).map(v=>[v.id,v.src,v.t,v.dur]):FT_OLD; // الأحدث أولاً
 const FT_T={ar:["فصحى تيوب","فيديوهات معهد جسر الفصحى: حوارات ومناظرات بالعربية المشكولة مع الترجمة","افتح فصحى تيوب"],en:["FushaTube","Jisr Al-Fusha videos: dialogues and debates in voweled Arabic with translation","Open FushaTube"],ru:["ФусхаТьюб","Видео института «Джиср аль-Фусха»: диалоги и дебаты на арабском с огласовками и переводом","Открыть ФусхаТьюб"],fr:["FushaTube","Vidéos de l'institut Jisr Al-Fusha : dialogues et débats en arabe vocalisé avec traduction","Ouvrir FushaTube"],uz:["FushaTube","Jisr al-Fusha videolari: harakatli arab tilida suhbat va munozaralar, tarjima bilan","FushaTube'ni ochish"],tr:["FushaTube","Cisr el-Fusha videoları: harekeli Arapça diyalog ve münazaralar, çevirili","FushaTube'u aç"]};
-const ftBand=()=>{const x=FT_T[S.lang]||FT_T.en;return `<section class="band ftb"><div class="wrap"><div class="sh"><div><h2><span class="ftlogo">${ic("play")}</span> ${esc(x[0])} <span class="ftprem">Premium</span></h2><p>${esc(x[1])}</p></div><a class="btn gold" href="${FT_URL}" target="_blank" rel="noopener">${esc(x[2])}</a></div><div class="ftrow">${FT_V.map(([id,src,tt,du])=>`<a class="ftv" href="${FT_URL}#watch-${id}" target="_blank" rel="noopener"><span class="ftth"><img src="${FT_URL}media/${src}.jpg" alt="" loading="lazy"><em>${du}</em><i>${ic("play")}</i></span><b class="ar" dir="rtl">${esc(tt)}</b></a>`).join("")}</div></div></section>`};
+const ftBand=()=>{const x=FT_T[S.lang]||FT_T.en;return `<section class="band ftb"><div class="wrap"><div class="sh"><div><h2><span class="ftlogo">${ic("play")}</span> ${esc(x[0])} <span class="ftprem">Premium</span></h2><p>${esc(x[1])}</p></div><a class="btn gold" href="${FT_URL}" target="_blank" rel="noopener">${esc(x[2])}</a></div><div class="ftrow">${ftVids().map(([id,src,tt,du])=>`<a class="ftv" href="${FT_URL}#watch-${id}" target="_blank" rel="noopener"><span class="ftth"><img src="${FT_URL}media/${src}.jpg" alt="" loading="lazy"><em>${du}</em><i>${ic("play")}</i></span><b class="ar" dir="${dirOf(tt)}">${esc(tt)}</b></a>`).join("")}</div></div></section>`};
 const ONAIR={ar:"على الهواء",en:"ON AIR",ru:"В ЭФИРЕ",fr:"EN DIRECT",uz:"EFIRDA",tr:"CANLI"};
 const radioSvg=()=>`<svg class="rad" viewBox="-6 -4 212 138" aria-hidden="true"><defs><clipPath id="rdc"><rect x="30" y="42" width="140" height="22" rx="5"/></clipPath></defs><path d="M60 30L150 6" stroke="#D4AF37" stroke-width="4" stroke-linecap="round"/><circle class="rtip" cx="150" cy="6" r="5" fill="#D4AF37"/><g class="onair"><rect x="-4" y="0" width="${S.lang==="ar"?62:54}" height="19" rx="9.5" fill="#990000" stroke="#D4AF37" stroke-width="1.5"/><circle class="rled" cx="${S.lang==="ar"?47:7}" cy="9.5" r="3.5" fill="#fff"/><text x="${S.lang==="ar"?20:31}" y="13.6" text-anchor="middle" fill="#fff" font-size="${S.lang==="ar"?10.5:8.5}" font-weight="700" font-family="Tajawal,Arial,sans-serif" letter-spacing="${S.lang==="ar"?0:.6}">${esc(ONAIR[S.lang]||ONAIR.en)}</text></g><rect x="18" y="30" width="164" height="100" rx="16" fill="#2f231c" stroke="#D4AF37" stroke-width="4"/><rect x="30" y="42" width="140" height="22" rx="5" fill="#fbf5e8"/><g clip-path="url(#rdc)"><g class="rscale"><path d="M30 53h188" stroke="#A4876B" stroke-width="1.5" stroke-dasharray="2 6"/><path d="M34 47v12M58 47v12M82 47v12M106 47v12M130 47v12M154 47v12M178 47v12M202 47v12" stroke="#A4876B" stroke-width="1.5"/></g></g><rect class="rneedle" x="104" y="44" width="3" height="18" fill="#990000"/><circle class="rl rl1" cx="148" cy="69.5" r="2.6" fill="#3ddc84"/><circle class="rl rl2" cx="157" cy="69.5" r="2.6" fill="#f2c14e"/><circle class="rl rl3" cx="166" cy="69.5" r="2.6" fill="#ff4d4d"/><circle cx="68" cy="98" r="24" fill="#1d1510" stroke="#D4AF37" stroke-width="3"/><g class="rspk"><path d="M52 90h32M49 98h38M52 106h32" stroke="#D4AF37" stroke-opacity=".55" stroke-width="2"/></g><circle cx="128" cy="92" r="11" fill="#D4AF37"/><circle cx="160" cy="92" r="11" fill="#D4AF37"/><path class="rknob" d="M128 84v6" stroke="#2f231c" stroke-width="2.5" stroke-linecap="round"/><path d="M160 84v6" stroke="#2f231c" stroke-width="2.5" stroke-linecap="round"/><rect x="116" y="108" width="56" height="14" rx="4" fill="#1d1510"/><g class="req" fill="#D4AF37">${[0,1,2,3,4,5,6].map(n=>`<rect x="${120+n*7.4}" y="110" width="4.6" height="10" rx="1.2" style="animation-delay:-${(n*0.17).toFixed(2)}s"/>`).join("")}</g><g class="waves" fill="none" stroke="#D4AF37" stroke-width="3" stroke-linecap="round"><path d="M189 68q7 12 0 24M196 60q12 20 0 40M11 68q-7 12 0 24M4 60q-12 20 0 40"/></g></svg>`;
 const vLibrary=()=>pageHead(t("libT"),t("libS"),[["",t("lib")]])+`<section class="pgb"><div class="wrap">${secGrid()}</div></section>`;
@@ -368,11 +369,34 @@ function shell(){
  <div><h2>${esc(t("contact"))}</h2><ul>${links().map(([l,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join("")}</ul></div>`:""}</div>
  <div class="cp"><span>© ${new Date().getFullYear()} ${esc(t("name"))} — ${esc(t("rights"))}</span><span><a href="#privacy">${esc(t("privacy"))}</a><a href="#terms">${esc(t("terms"))}</a><a href="teacher.html">${esc(t("teach"))}</a></span></div></div>`;
 }
-function ticker(){const key=S.lang+JSON.stringify(liveNews());if(ticker.k===key)return;ticker.k=key;
- let arr=liveNews().map(n=>L(n.text));$("#tk").hidden=!arr.length;if(!arr.length)return;if(S.lang==="ar")arr.reverse();
- $("#tkL").textContent=t("newsLbl");$("#tk").title=t("pauseT");const one=arr.map(x=>`<span>${esc(x)}</span>`).join(""),T=$("#tkt");
+/* ---------- «عاجل»: الجديد يظهر وحده في شريط الأخبار وفي بطاقة إعلان ----------
+   فيديوهات فصحى تيوب تُقرأ من FT_URL/new.json، وأي كتاب أو مادة في content.js لها "added":"2026-12-22" تظهر أيضاً. يبقى الخبر ٧ أيام. */
+const HOT_T={ar:["عاجل","فيديو جديد على فصحى تيوب","جديد في المكتبة","شاهد الآن","افتح الآن","إغلاق","الخبر"],en:["NEW","New video on FushaTube","New in the library","Watch now","Open now","Close","Item"],ru:["СРОЧНО","Новое видео на ФусхаТьюб","Новое в библиотеке","Смотреть","Открыть","Закрыть","Новость"],fr:["NOUVEAU","Nouvelle vidéo sur FushaTube","Nouveau dans la bibliothèque","Regarder","Ouvrir","Fermer","Actualité"],uz:["YANGI","FushaTube’da yangi video","Kutubxonada yangi","Tomosha qilish","Ochish","Yopish","Xabar"],tr:["YENİ","FushaTube’da yeni video","Kütüphanede yeni","Hemen izle","Hemen aç","Kapat","Haber"]};
+const hx=()=>HOT_T[S.lang]||HOT_T.en;
+const myLang=v=>!v.lang||v.lang===(["ar","ru","tr"].includes(S.lang)?S.lang:"en");
+const HOT={feed:[],i:0,tm:0};
+const fresh=d=>{const x=Date.now()-Date.parse(d);return x<7*864e5&&x>-864e5};
+const hotList=()=>[...HOT.feed.filter(v=>v.at>"2026-12-22"&&fresh(v.at)&&myLang(v)).map(v=>({id:v.id,at:v.at,vid:1,title:v.t,dur:v.dur,img:`${FT_URL}media/${v.src}.jpg`,href:`${FT_URL}#watch-${v.id}`})),
+ ...pubItems().filter(i=>i.added&&fresh(i.added)).map(i=>({id:i.id,at:i.added,title:i.title,img:safeUrl(i.cover)||"logo-sm.webp",href:"#i-"+i.id}))].sort((a,b)=>b.at.localeCompare(a.at)).slice(0,5);
+const dirOf=s=>/[\u0600-\u06ff]/.test(s)?"rtl":"ltr";
+function hotClose(){clearInterval(HOT.tm);const c=$("#hotC");if(c)c.remove()}
+function hotShow(i,auto){
+ const l=hotList();if(!l.length)return hotClose();HOT.i=(i+l.length)%l.length;const n=l[HOT.i],x=hx();store.set("hotSeen",l[0].id);
+ let c=$("#hotC");if(!c){c=document.createElement("aside");c.id="hotC";document.body.appendChild(c);c.addEventListener("pointerenter",()=>clearInterval(HOT.tm));c.addEventListener("focusin",()=>clearInterval(HOT.tm))}
+ c.setAttribute("aria-label",x[0]);const go=n.vid?' target="_blank" rel="noopener"':"";
+ c.innerHTML=`<div class="hh"><span class="hl"><i></i>${esc(x[0])}</span><b>${esc(x[n.vid?1:2])}</b><button type="button" data-a="hotX" aria-label="${esc(x[5])}">×</button></div>
+ <a class="hi" href="${esc(n.href)}"${go}><img src="${esc(n.img)}" alt=""><span class="hp">${ic("play")}</span>${n.dur?`<em>${esc(n.dur)}</em>`:""}</a>
+ <h3 dir="${dirOf(n.title)}">${esc(n.title)}</h3><div class="hb"><a class="btn sm hgo" data-a="hotX" href="${esc(n.href)}"${go}>${esc(x[n.vid?3:4])}</a>${l.length>1?`<span class="hd">${l.map((_,k)=>`<button type="button" data-a="hot" data-i="${k}" aria-label="${esc(x[6])} ${k+1} / ${l.length}"${k===HOT.i?' aria-current="true"':""}></button>`).join("")}</span>`:""}</div>`;
+ clearInterval(HOT.tm);if(auto&&l.length>1&&!matchMedia("(prefers-reduced-motion: reduce)").matches)HOT.tm=setInterval(()=>{if(document.hidden)return;if($("#hotC"))hotShow(HOT.i+1,1);else clearInterval(HOT.tm)},6000)}
+function hotLoad(){fetch(FT_URL+"new.json").then(r=>r.ok?r.json():[]).then(j=>{if(!Array.isArray(j))return;
+  HOT.feed=j.filter(v=>v&&/^[\w-]{1,40}$/.test(v.id)&&/^[\w-]{1,40}$/.test(v.src)&&typeof v.t==="string"&&typeof v.at==="string");if(S.view==="home")render(1);else ticker()}).catch(()=>{}).finally(()=>{
+  const l=hotList();if(l.length&&store.get("hotSeen")!==l[0].id)setTimeout(()=>{if((S.view||"home")==="home"&&!$("#ov").innerHTML&&!$("#hotC")&&!S.admin)hotShow(0,1)},2500)})}
+
+function ticker(){const hot=hotList(),key=S.lang+JSON.stringify([liveNews(),hot]);if(ticker.k===key)return;ticker.k=key;
+ let arr=[...hot.map((n,i)=>`<button type="button" class="hot" data-a="hot" data-i="${i}"><em>${esc(hx()[0])}</em> ${esc(hx()[n.vid?1:2])}: <bdi>${esc(n.title)}</bdi></button>`),...liveNews().map(n=>`<span>${esc(L(n.text))}</span>`)];$("#tk").hidden=!arr.length;if(!arr.length)return;if(S.lang==="ar")arr.reverse();
+ $("#tkL").textContent=hot.length?hx()[0]:t("newsLbl");$("#tkL").classList.toggle("hotL",!!hot.length);if(hot.length)$("#tkL").dataset.a="hot";else delete $("#tkL").dataset.a;$("#tk").title=t("pauseT");const one=arr.join(""),T=$("#tkt");
  T.innerHTML=one;const w=T.scrollWidth||800,n=Math.max(1,Math.ceil(Math.max(innerWidth,1600)/w));
- T.innerHTML=one+`<i style="display:contents;font-style:normal" aria-hidden="true">${one.repeat(n*2-1)}</i>`;T.style.setProperty("--dur",Math.round(w*n/45)+"s")}
+ T.innerHTML=one+`<i style="display:contents;font-style:normal" aria-hidden="true">${one.repeat(n*2-1).replace(/<button /g,'<button tabindex="-1" ')}</i>`;T.style.setProperty("--dur",Math.round(w*n/45)+"s")}
 function render(force){
  const hs=(location.hash||"#home").slice(1),[k,...r]=hs.split("-"),id=r.join("-"),same=S.view===hs,y=scrollY;
  if(same&&!force)return;if(R&&R.speaking)speechSynthesis.cancel();
@@ -401,6 +425,7 @@ function setLang(l){if(!LANGS.includes(l))return;S.lang=l;store.set("lang",l);ME
 const lastPage=()=>R.i.pages.length+((R.i.quiz||[]).length?1:0)-1;
 function goPage(n){if(n<0||n>lastPage())return;if(R.speaking){speechSynthesis.cancel();R.speaking=false}R.page=n;drawReader();const el=$("#rd");if(el.getBoundingClientRect().top<0)el.scrollIntoView({block:"start"})}
 const ACT={
+ hot:b=>hotShow(+b.dataset.i||0),hotX:()=>setTimeout(hotClose),
  vidPlay:b=>{$("#ytb").innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.y}?autoplay=1&rel=0&playsinline=1&hl=${S.lang}" title="${esc($("#app h1").textContent)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;$("#ytb iframe").focus()},
  vidRetry:()=>{V.err=false;render(1);loadVids(1)},vidQuiz:b=>startVideo(b.dataset.i),
  close:closeModal,lang:b=>setLang(b.dataset.v),theme:b=>{applyTheme(b.dataset.v);store.set("theme",b.dataset.v);closePop();if($("#sws"))$("#sws").innerHTML=swatches()},
@@ -425,7 +450,7 @@ document.addEventListener("click",e=>{
  const p=e.target.closest("[data-pop]");if(p){const was=popBtn===p;closePop();if(!was)openPop(p);return}
  if(popBtn&&!e.target.closest("#pop")){closePop();return}
  if(e.target.closest("#skip")){e.preventDefault();$("#app").focus();return}
- if(e.target.closest("#tk")){$("#tk").classList.toggle("paused");return}
+ if(e.target.closest("#tk")&&!e.target.closest("[data-a]")){$("#tk").classList.toggle("paused");return}
  const b=e.target.closest("[data-a]");if(b){const f=ACT[b.dataset.a]||(S.admin&&ADM[b.dataset.a]);if(f)f(b);return}
  // داخل القارئ فقط: لمس مساحة فارغة يخفي القوائم للقراءة بملء الشاشة
  if(!location.hash.startsWith("#i-")||e.target.closest("a,button,input,label,form,audio,video,.side,.rtool,.ov,footer,header")||String(getSelection()).trim())return;
@@ -486,7 +511,7 @@ const pf=store.get("prefs");if(pf&&Array.isArray(pf.favs))S.prefs={favs:pf.favs}
 if(new URLSearchParams(location.search).has("edit")){S.admin=true;const d=store.get("draft");if(d&&Array.isArray(d.items))Object.assign(S,d)}
 S.items.forEach(i=>{const p=store.get("p_"+i.id);if(p)S.prog[i.id]=p});
 applyTheme(store.get("theme")||"burgundy");
-loadVids();render(1);
+loadVids();render(1);hotLoad();
 document.fonts&&document.fonts.ready.then(()=>{ticker.k="";ticker()});
 }
 
