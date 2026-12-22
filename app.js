@@ -388,9 +388,11 @@ function hotShow(i,auto){
  <a class="hi" href="${esc(n.href)}"${go}><img src="${esc(n.img)}" alt=""><span class="hp">${ic("play")}</span>${n.dur?`<em>${esc(n.dur)}</em>`:""}</a>
  <h3 dir="${dirOf(n.title)}">${esc(n.title)}</h3><div class="hb"><a class="btn sm hgo" data-a="hotX" href="${esc(n.href)}"${go}>${esc(x[n.vid?3:4])}</a>${l.length>1?`<span class="hd">${l.map((_,k)=>`<button type="button" data-a="hot" data-i="${k}" aria-label="${esc(x[6])} ${k+1} / ${l.length}"${k===HOT.i?' aria-current="true"':""}></button>`).join("")}</span>`:""}</div>`;
  clearInterval(HOT.tm);if(auto&&l.length>1&&!matchMedia("(prefers-reduced-motion: reduce)").matches)HOT.tm=setInterval(()=>{if(document.hidden)return;if($("#hotC"))hotShow(HOT.i+1,1);else clearInterval(HOT.tm)},6000)}
-function hotLoad(){fetch(FT_URL+"new.json").then(r=>r.ok?r.json():[]).then(j=>{if(!Array.isArray(j))return;
+function hotLoad(){fetch(FT_URL+"new.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():0).then(j=>{if(!Array.isArray(j)||HOT.raw===JSON.stringify(j))return;HOT.raw=JSON.stringify(j);
   HOT.feed=j.filter(v=>v&&/^[\w-]{1,40}$/.test(v.id)&&/^[\w-]{1,40}$/.test(v.src)&&typeof v.t==="string"&&typeof v.at==="string");if(S.view==="home")render(1);else ticker()}).catch(()=>{}).finally(()=>{
   const l=hotList();if(l.length&&store.get("hotSeen")!==l[0].id)setTimeout(()=>{if((S.view||"home")==="home"&&!$("#ov").innerHTML&&!$("#hotC")&&!S.admin)hotShow(0,1)},2500)})}
+// الفيديو الجديد يظهر في الشريط والصفحة مفتوحة، بلا إعادة تحميل
+setInterval(()=>{if(!document.hidden)hotLoad()},120000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)hotLoad()});
 
 function ticker(){const hot=hotList(),key=S.lang+JSON.stringify([liveNews(),hot]);if(ticker.k===key)return;ticker.k=key;
  let arr=[...hot.map((n,i)=>`<button type="button" class="hot" data-a="hot" data-i="${i}"><em>${esc(hx()[0])}</em> ${esc(hx()[n.vid?1:2])}: <bdi>${esc(n.title)}</bdi></button>`),...liveNews().map(n=>`<span>${esc(L(n.text))}</span>`)];$("#tk").hidden=!arr.length;if(!arr.length)return;if(S.lang==="ar")arr.reverse();

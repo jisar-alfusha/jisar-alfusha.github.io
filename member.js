@@ -69,7 +69,7 @@ const can=()=>state==="active"||state==="owner";   // teachers no longer open ev
 function set(s,name=""){if(s===state&&name===who)return;state=s;who=name;if(!can())yt={};if(s!=="owner"){bk="";bkEdit=false}H.changed()}
 
 /* لا تُحمَّل مكتبة الحسابات للزائر، بل عند طلب الدخول أو لمن سبق دخوله من هذا المتصفح */
-function connect(){if(!loading)loading=import("./fb.js").then(m=>{fb=m;fb.setLang(H.lang());fb.onUser(on)}).catch(()=>{loading=null;if(state==="loading")set("offline");throw Object.assign(Error("net"),{code:"unavailable"})});return loading}
+function connect(){if(!loading)loading=import("./fb.js?v="+(document.querySelector("script[data-v]")||{dataset:{}}).dataset.v).then(m=>{fb=m;fb.setLang(H.lang());fb.onUser(on)}).catch(()=>{loading=null;if(state==="loading")set("offline");throw Object.assign(Error("net"),{code:"unavailable"})});return loading}
 async function on(u){if(reg)return;const n=++run,live=()=>n===run;subs.forEach(f=>f());subs=[];synced="";clearTimeout(timer);
  if(!u){H.store.del("mem");return set("guest")}
  H.store.set("mem",1);if(state!=="active")set("loading");const bad=()=>{if(live()&&fb.me())set("offline")};
