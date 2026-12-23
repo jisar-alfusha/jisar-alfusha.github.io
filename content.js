@@ -224,18 +224,33 @@ window.JISR_CONTENT = {
    "series": "العربية بين يديك",
    "bookNo": 1,
    "partNo": 2,
-   "locked": false,
+   "locked": true,
    "title": "العربية بين يديك: الكتاب الأول – الجزء الثاني",
    "alt": "Arabic Between Your Hands — Book 1, Part 2",
+   "altL": {
+    "en": "Arabic Between Your Hands — Book 1, Part 2",
+    "ru": "Арабский язык перед тобой — Книга 1, часть 2",
+    "fr": "L'arabe entre tes mains — Livre 1, partie 2",
+    "uz": "Arab tili qoʻllaringizda — 1-kitob, 2-qism",
+    "tr": "el-Arabiyyetü Beyne Yedeyk — 1. Kitap, 2. Bölüm"
+   },
    "author": "عبد الرحمن الفوزان وآخرون",
    "level": "الكتاب الأول",
    "part": "الجزء الثاني",
    "unit": "",
    "lesson": "",
-   "url": "",
+   "url": "https://jisr-book1-part2.pages.dev/",
    "cover": "",
    "audio": "",
-   "desc": {},
+   "desc": {
+    "ar": "كتاب الطالب الأول – الجزء الثاني (الوحدات ٩–١٦)، بنسخة تفاعلية محمية برمز دخول: الحوارات بالصوت، والتدريبات، وبطاقات المفردات، والاختبارات.",
+    "en": "Student Book 1, Part 2 (units 9–16) — interactive edition protected by an access code: dialogues with audio, exercises, vocabulary cards and tests.",
+    "ru": "Учебник 1, часть 2 (разделы 9–16) — интерактивное издание, защищённое кодом доступа: диалоги с аудио, упражнения, карточки слов и тесты.",
+    "fr": "Livre de l’élève 1, partie 2 (unités 9–16) — édition interactive protégée par un code d’accès : dialogues audio, exercices, cartes de vocabulaire et tests.",
+    "uz": "Oʻquvchi kitobi 1, 2-qism (9–16-boʻlimlar) — kirish kodi bilan himoyalangan interaktiv nashr: audio dialoglar, mashqlar, soʻz kartochkalari va testlar.",
+    "tr": "Öğrenci Kitabı 1, 2. Bölüm (9–16. üniteler) — erişim koduyla korunan etkileşimli sürüm: sesli diyaloglar, alıştırmalar, kelime kartları ve sınavlar."
+   },
+   "added": "2026-12-23",
    "ts": 1797254515011
   },
   {
