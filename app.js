@@ -2,7 +2,7 @@
 {
 const I=window.JISR_I18N,C=window.JISR_CONTENT;
 const LN={ar:"العربية",en:"English",ru:"Русский",fr:"Français",uz:"Oʻzbekcha",tr:"Türkçe"},LANGS=Object.keys(LN);
-const ICONS=["book","series","pen","quran","tree","columns","star","globe","lib"];
+const ICONS=["book","series","pen","quran","tree","columns","star","globe","lib","video"];
 const TYPES=["interactive","book","pdf","video","audio","image","link"];
 const RADIO="https://jisr-alfusha-radio.pages.dev/";
 const $=s=>document.querySelector(s);
@@ -121,6 +121,7 @@ function vHome(){
  const fe=pubItems().filter(openable).sort((a,b)=>(pct(b)%100>0)-(pct(a)%100>0)||(a.order||0)-(b.order||0)).slice(0,12);
  const first=pubItems().find(i=>i.type==="interactive"),c=S.settings,apps=[["Android",safeUrl(c.apk)],["iPhone",safeUrl(c.ios)]].filter(x=>x[1]);
  return `<section class="hero">${bridge()}<div class="wrap hw"><div class="ht"><h1>${esc(t("heroT"))}</h1><p>${esc(t("missionP"))}</p><div class="acts">${first?`<a class="btn gold" href="#i-${esc(first.id)}">${ic("book")} ${esc(t("startL"))}</a>`:""}<a class="btn ghost" href="#library">${esc(t("explore"))}</a><a class="btn ghost" href="#join">${esc(J.text("sB"))}</a></div></div>${arch()}</div></section>
+ ${zmBand()}
  ${ftBand()}
  ${place()}
  ${fe.length?`<section class="band"><div class="wrap"><div class="sh"><div><h2>${esc(t("avail"))}</h2><p>${esc(t("availS"))}</p></div></div><div class="feats" tabindex="0" aria-roledescription="carousel" aria-label="${esc(t("avail"))}">${fe.map(featCard).join("")}</div>${fe.length>1?`<div class="fdots">${fe.map((x,n)=>`<button type="button" data-fd="${n}" aria-label="${n+1} / ${fe.length}"${n?"":` aria-current="true"`}></button>`).join("")}</div>`:""}</div></section>`:""}
@@ -132,6 +133,9 @@ function vHome(){
 const FT_URL="https://fushatube.pages.dev/";
 /* the owner opens FushaTube already signed in as its owner */
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest(`a[href^="${FT_URL}"]`);if(a&&MEM.openTube&&MEM.openTube(a.href))e.preventDefault()});
+/* زوم الفصحى: الاسم والوصف والرابط من مادة zoom1 في content.js */
+const ZM_T={"ar": "افتح زوم الفصحى", "en": "Open Zoom Al-Fusha", "ru": "Открыть Zoom Аль-Фусха", "fr": "Ouvrir Zoom Al-Fusha", "uz": "Zoom Al-Fusha’ni ochish", "tr": "Zoom El-Fusha’yı aç"};
+const zmBand=()=>{const i=S.items.find(x=>x.id==="zoom1"),u=i&&i.published!==false&&safeUrl(i.url);return u?`<section class="band zmb"><div class="wrap"><div class="sh"><div><h2><span class="ftlogo">${ic("video")}</span> ${esc(S.lang==="ar"?i.title:L(i.altL)||i.alt)}</h2><p>${esc(L(i.desc))}</p></div><a class="btn gold" href="${esc(u)}" target="_blank" rel="noopener">${esc(ZM_T[S.lang]||ZM_T.en)}</a></div></div></section>`:""};
 const FT_OLD=[["j-sara","sara","حلم سارة: رحلة مع اللغة العربية","3:01"],["j-munazara","munazara","مناظرة: التعليم طريق النجاح","2:27"],["j-abed","abed","حوار الدكتور عابد والطالب عبد الرشيد","1:51"],["j-salman","salman","حوار سلمان: أدعية بالإنجليزية والعربية","1:30"],["j-zelim","zelim","حوار زليمخان: أدعية بالروسية والعربية","1:40"],["j-suhail","suhail","حوار سهيل: أدعية بالفرنسية والعربية","1:48"],["j-afaf","afaf","حوار مع الأستاذة عفاف والطالبة خديجة","0:57"]];
 const ftVids=()=>HOT.feed.length?HOT.feed.filter(myLang).slice(0,10).map(v=>[v.id,v.src,v.t,v.dur]):FT_OLD; // الأحدث أولاً
 const FT_T={ar:["فصحى تيوب","فيديوهات معهد جسر الفصحى: حوارات ومناظرات بالعربية المشكولة مع الترجمة","افتح فصحى تيوب"],en:["FushaTube","Jisr Al-Fusha videos: dialogues and debates in voweled Arabic with translation","Open FushaTube"],ru:["ФусхаТьюб","Видео института «Джиср аль-Фусха»: диалоги и дебаты на арабском с огласовками и переводом","Открыть ФусхаТьюб"],fr:["FushaTube","Vidéos de l'institut Jisr Al-Fusha : dialogues et débats en arabe vocalisé avec traduction","Ouvrir FushaTube"],uz:["FushaTube","Jisr al-Fusha videolari: harakatli arab tilida suhbat va munozaralar, tarjima bilan","FushaTube'ni ochish"],tr:["FushaTube","Cisr el-Fusha videoları: harekeli Arapça diyalog ve münazaralar, çevirili","FushaTube'u aç"]};

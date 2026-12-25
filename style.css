@@ -467,6 +467,12 @@ body.full{padding-bottom:0!important}
 @media(max-width:480px){.brand .role{font-size:11px;padding:0 8px;margin-top:2px}}
 
 /* FushaTube strip on the home page */
+.zmb{background:#0b1f3a;color:#eef3fb}
+.zmb .sh{margin-bottom:0}
+.zmb .sh p{color:#c3cfe0}
+.zmb h2{color:#fff;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.zmb .ftlogo{background:#c49a2c}
+.zmb .ftlogo svg{fill:none}
 .ftb{background:#0f0f0f;color:#f1f1f1}
 .ftb .sh p{color:#bbb}
 .ftb h2{color:#fff;display:flex;align-items:center;gap:10px;flex-wrap:wrap}

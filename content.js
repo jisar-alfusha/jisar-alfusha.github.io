@@ -23,6 +23,28 @@ window.JISR_CONTENT = {
    }
   },
   {
+   "id": "zoom",
+   "icon": "video",
+   "order": 1.5,
+   "visible": true,
+   "name": {
+    "ar": "زوم الفصحى",
+    "en": "Zoom Al-Fusha",
+    "ru": "Zoom Аль-Фусха",
+    "fr": "Zoom Al-Fusha",
+    "uz": "Zoom Al-Fusha",
+    "tr": "Zoom El-Fusha"
+   },
+   "desc": {
+    "ar": "دروس مباشرة بالصوت والصورة مع معلمي المعهد: سبورة، ومشاركة الشاشة، وغرف فرعية، واختبارات. اكتب رقم الاجتماع أو رابطه وانضم.",
+    "en": "Live audio and video lessons with the institute's teachers: whiteboard, screen sharing, breakout rooms and quizzes. Enter the meeting number or link and join.",
+    "ru": "Живые аудио- и видеоуроки с преподавателями института: доска, показ экрана, отдельные комнаты и тесты. Введите номер или ссылку встречи и присоединяйтесь.",
+    "fr": "Cours en direct, son et image, avec les enseignants de l’institut : tableau, partage d’écran, salles séparées et quiz. Saisissez le numéro ou le lien de la réunion pour participer.",
+    "uz": "Institut oʻqituvchilari bilan jonli audio va video darslar: doska, ekranni ulashish, alohida xonalar va testlar. Uchrashuv raqami yoki havolasini yozing va qoʻshiling.",
+    "tr": "Enstitü öğretmenleriyle sesli ve görüntülü canlı dersler: beyaz tahta, ekran paylaşımı, ayrı odalar ve sınavlar. Toplantı numarasını veya bağlantısını yazıp katılın."
+   }
+  },
+  {
    "id": "prep",
    "icon": "book",
    "order": 2,
@@ -477,7 +499,7 @@ window.JISR_CONTENT = {
     "uz": "Oʻquvchi kitobi 4, 2-qism (9–16-boʻlimlar) — kirish kodi bilan himoyalangan interaktiv nashr: matnlar, grammatika, mashqlar, soʻz kartochkalari va testlar.",
     "tr": "Öğrenci Kitabı 4, 2. Bölüm (9–16. üniteler) — erişim koduyla korunan etkileşimli sürüm: metinler, dil bilgisi, alıştırmalar, kelime kartları ve sınavlar."
    },
-   "added": "2026-12-25",
+   "added": "2026-12-25T15:00:00Z",
    "ts": 1797254515017
   },
   {
@@ -547,6 +569,41 @@ window.JISR_CONTENT = {
     "tr": "Arapça hazırlık kitabı: yazarın sesiyle 15 ders, alıştırmalar, kelime kartları ve sınavlar. Erişim koduyla korunan etkileşimli sürüm."
    },
    "ts": 1797741222093
+  },
+  {
+   "id": "zoom1",
+   "sectionId": "zoom",
+   "type": "link",
+   "published": true,
+   "order": 1,
+   "locked": false,
+   "title": "زوم الفصحى",
+   "alt": "Zoom Al-Fusha",
+   "altL": {
+    "en": "Zoom Al-Fusha",
+    "ru": "Zoom Аль-Фусха",
+    "fr": "Zoom Al-Fusha",
+    "uz": "Zoom Al-Fusha",
+    "tr": "Zoom El-Fusha"
+   },
+   "author": "فريق عمل جسر الفصحى",
+   "level": "",
+   "part": "",
+   "unit": "",
+   "lesson": "",
+   "url": "https://zoom-alfusha.onrender.com/",
+   "cover": "",
+   "audio": "",
+   "desc": {
+    "ar": "دروس مباشرة بالصوت والصورة مع معلمي المعهد: سبورة، ومشاركة الشاشة، وغرف فرعية، واختبارات. اكتب رقم الاجتماع أو رابطه وانضم.",
+    "en": "Live audio and video lessons with the institute's teachers: whiteboard, screen sharing, breakout rooms and quizzes. Enter the meeting number or link and join.",
+    "ru": "Живые аудио- и видеоуроки с преподавателями института: доска, показ экрана, отдельные комнаты и тесты. Введите номер или ссылку встречи и присоединяйтесь.",
+    "fr": "Cours en direct, son et image, avec les enseignants de l’institut : tableau, partage d’écran, salles séparées et quiz. Saisissez le numéro ou le lien de la réunion pour participer.",
+    "uz": "Institut oʻqituvchilari bilan jonli audio va video darslar: doska, ekranni ulashish, alohida xonalar va testlar. Uchrashuv raqami yoki havolasini yozing va qoʻshiling.",
+    "tr": "Enstitü öğretmenleriyle sesli ve görüntülü canlı dersler: beyaz tahta, ekran paylaşımı, ayrı odalar ve sınavlar. Toplantı numarasını veya bağlantısını yazıp katılın."
+   },
+   "added": "2026-12-25T18:00:00Z",
+   "ts": 1797254515018
   },
   {
    "id": "finder1",
