@@ -337,18 +337,33 @@ window.JISR_CONTENT = {
    "series": "العربية بين يديك",
    "bookNo": 3,
    "partNo": 1,
-   "locked": false,
+   "locked": true,
    "title": "العربية بين يديك: الكتاب الثالث – الجزء الأول",
    "alt": "Arabic Between Your Hands — Book 3, Part 1",
+   "altL": {
+    "en": "Arabic Between Your Hands — Book 3, Part 1",
+    "ru": "Арабский язык перед тобой — Книга 3, часть 1",
+    "fr": "L'arabe entre tes mains — Livre 3, partie 1",
+    "uz": "Arab tili qoʻllaringizda — 3-kitob, 1-qism",
+    "tr": "el-Arabiyyetü Beyne Yedeyk — 3. Kitap, 1. Bölüm"
+   },
    "author": "عبد الرحمن الفوزان وآخرون",
    "level": "الكتاب الثالث",
    "part": "الجزء الأول",
    "unit": "",
    "lesson": "",
-   "url": "",
+   "url": "https://jisr-book3-part1.pages.dev/",
    "cover": "",
    "audio": "",
-   "desc": {},
+   "desc": {
+    "ar": "كتاب الطالب الثالث – الجزء الأول (الوحدات ١–٨)، بنسخة تفاعلية محمية برمز دخول: النصوص والقواعد، والتدريبات، وبطاقات المفردات، والاختبارات.",
+    "en": "Student Book 3, Part 1 (units 1–8) — interactive edition protected by an access code: texts, grammar, exercises, vocabulary cards and tests.",
+    "ru": "Учебник 3, часть 1 (разделы 1–8) — интерактивное издание, защищённое кодом доступа: тексты, грамматика, упражнения, карточки слов и тесты.",
+    "fr": "Livre de l’élève 3, partie 1 (unités 1–8) — édition interactive protégée par un code d’accès : textes, grammaire, exercices, cartes de vocabulaire et tests.",
+    "uz": "Oʻquvchi kitobi 3, 1-qism (1–8-boʻlimlar) — kirish kodi bilan himoyalangan interaktiv nashr: matnlar, grammatika, mashqlar, soʻz kartochkalari va testlar.",
+    "tr": "Öğrenci Kitabı 3, 1. Bölüm (1–8. üniteler) — erişim koduyla korunan etkileşimli sürüm: metinler, dil bilgisi, alıştırmalar, kelime kartları ve sınavlar."
+   },
+   "added": "2026-12-25",
    "ts": 1797254515014
   },
   {
@@ -360,18 +375,33 @@ window.JISR_CONTENT = {
    "series": "العربية بين يديك",
    "bookNo": 3,
    "partNo": 2,
-   "locked": false,
+   "locked": true,
    "title": "العربية بين يديك: الكتاب الثالث – الجزء الثاني",
    "alt": "Arabic Between Your Hands — Book 3, Part 2",
+   "altL": {
+    "en": "Arabic Between Your Hands — Book 3, Part 2",
+    "ru": "Арабский язык перед тобой — Книга 3, часть 2",
+    "fr": "L'arabe entre tes mains — Livre 3, partie 2",
+    "uz": "Arab tili qoʻllaringizda — 3-kitob, 2-qism",
+    "tr": "el-Arabiyyetü Beyne Yedeyk — 3. Kitap, 2. Bölüm"
+   },
    "author": "عبد الرحمن الفوزان وآخرون",
    "level": "الكتاب الثالث",
    "part": "الجزء الثاني",
    "unit": "",
    "lesson": "",
-   "url": "",
+   "url": "https://jisr-book3-part2.pages.dev/",
    "cover": "",
    "audio": "",
-   "desc": {},
+   "desc": {
+    "ar": "كتاب الطالب الثالث – الجزء الثاني (الوحدات ٩–١٦)، بنسخة تفاعلية محمية برمز دخول: النصوص والقواعد، والتدريبات، وبطاقات المفردات، والاختبارات.",
+    "en": "Student Book 3, Part 2 (units 9–16) — interactive edition protected by an access code: texts, grammar, exercises, vocabulary cards and tests.",
+    "ru": "Учебник 3, часть 2 (разделы 9–16) — интерактивное издание, защищённое кодом доступа: тексты, грамматика, упражнения, карточки слов и тесты.",
+    "fr": "Livre de l’élève 3, partie 2 (unités 9–16) — édition interactive protégée par un code d’accès : textes, grammaire, exercices, cartes de vocabulaire et tests.",
+    "uz": "Oʻquvchi kitobi 3, 2-qism (9–16-boʻlimlar) — kirish kodi bilan himoyalangan interaktiv nashr: matnlar, grammatika, mashqlar, soʻz kartochkalari va testlar.",
+    "tr": "Öğrenci Kitabı 3, 2. Bölüm (9–16. üniteler) — erişim koduyla korunan etkileşimli sürüm: metinler, dil bilgisi, alıştırmalar, kelime kartları ve sınavlar."
+   },
+   "added": "2026-12-25",
    "ts": 1797254515015
   },
   {
