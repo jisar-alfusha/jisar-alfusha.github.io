@@ -13,11 +13,11 @@ export const me=()=>auth.currentUser;
 export const onUser=f=>A.onAuthStateChanged(auth,f);
 export const login=(e,p)=>A.signInWithEmailAndPassword(auth,e,p);
 export const logout=()=>A.signOut(auth);
-/* فتح فصحى تيوب للمالك وهو مسجَّل فيها: تذكرة تُستعمل مرة واحدة خلال دقيقتين، ولا يخرج رمز الحساب في الرابط */
+/* فتح فصحى تيوب وزوم الفصحى للمالك وهو مسجَّل فيهما: تذكرة تُستعمل مرة واحدة خلال دقيقتين، ولا يخرج رمز الحساب في الرابط */
 export async function openTube(href){
- const w=window.open("","_blank"),u=new URL(href);let to=href;if(w)w.opener=null;
- try{const r=await fetch(u.origin+"/api/owner-ticket",{method:"POST",body:await auth.currentUser.getIdToken(),signal:AbortSignal.timeout(9000)}),j=await r.json();
-  if(r.ok&&j.ticket)to=`${u.origin}/#o=${j.ticket}&r=${u.hash.slice(1)||"home"}`}catch(e){}
+ const w=window.open("","_blank"),u=new URL(href),zoom=/^zoom-/.test(u.host);let to=href;if(w){w.opener=null;if(zoom)try{w.document.body.innerHTML='<p dir="auto" style="font:20px sans-serif;text-align:center;margin-top:35vh">جارٍ فتح زوم الفصحى… قد يستغرق ذلك دقيقة</p>'}catch(e){}}
+ try{const r=await fetch(u.origin+(zoom?"/api/auth/owner-ticket":"/api/owner-ticket"),{method:"POST",body:await auth.currentUser.getIdToken(),signal:AbortSignal.timeout(zoom?75000:9000)}),j=await r.json();
+  if(r.ok&&j.ticket)to=zoom?`${u.origin}/app#o=${j.ticket}`:`${u.origin}/#o=${j.ticket}&r=${u.hash.slice(1)||"home"}`}catch(e){}
  (w||window).location.href=to}
 export const resetPassword=e=>A.sendPasswordResetEmail(auth,e);
 export async function register(name,e,p){const c=await A.createUserWithEmailAndPassword(auth,e,p);await A.updateProfile(c.user,{displayName:name})}

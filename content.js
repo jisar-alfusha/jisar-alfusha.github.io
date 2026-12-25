@@ -25,7 +25,7 @@ window.JISR_CONTENT = {
   {
    "id": "zoom",
    "icon": "video",
-   "order": 1.5,
+   "order": 6.5,
    "visible": true,
    "name": {
     "ar": "زوم الفصحى",

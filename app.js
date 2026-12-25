@@ -121,18 +121,18 @@ function vHome(){
  const fe=pubItems().filter(openable).sort((a,b)=>(pct(b)%100>0)-(pct(a)%100>0)||(a.order||0)-(b.order||0)).slice(0,12);
  const first=pubItems().find(i=>i.type==="interactive"),c=S.settings,apps=[["Android",safeUrl(c.apk)],["iPhone",safeUrl(c.ios)]].filter(x=>x[1]);
  return `<section class="hero">${bridge()}<div class="wrap hw"><div class="ht"><h1>${esc(t("heroT"))}</h1><p>${esc(t("missionP"))}</p><div class="acts">${first?`<a class="btn gold" href="#i-${esc(first.id)}">${ic("book")} ${esc(t("startL"))}</a>`:""}<a class="btn ghost" href="#library">${esc(t("explore"))}</a><a class="btn ghost" href="#join">${esc(J.text("sB"))}</a></div></div>${arch()}</div></section>
- ${zmBand()}
  ${ftBand()}
  ${place()}
  ${fe.length?`<section class="band"><div class="wrap"><div class="sh"><div><h2>${esc(t("avail"))}</h2><p>${esc(t("availS"))}</p></div></div><div class="feats" tabindex="0" aria-roledescription="carousel" aria-label="${esc(t("avail"))}">${fe.map(featCard).join("")}</div>${fe.length>1?`<div class="fdots">${fe.map((x,n)=>`<button type="button" data-fd="${n}" aria-label="${n+1} / ${fe.length}"${n?"":` aria-current="true"`}></button>`).join("")}</div>`:""}</div></section>`:""}
  ${V.list&&V.list.length?`<section class="band" style="padding-top:0"><div class="wrap"><div class="sh"><div><h2>${esc(t("vids"))}</h2><p>${esc(t("vidsS"))}</p></div><a class="more" href="#videos">${esc(t("vidAll"))}</a></div><div class="vts">${V.list.slice(0,4).map(vidTile).join("")}</div></div></section>`:""}
  <section class="band alt"><div class="wrap"><div class="sh"><div><h2>${esc(t("libT"))}</h2><p>${esc(t("libS"))}</p></div><a class="more" href="#library">${esc(t("explore"))}</a></div>${secGrid()}</div></section>
+ ${zmBand()}
  ${J.band()}
  <section class="band radio"><div class="wrap rw"><div><h2>${esc(t("radioT"))}</h2><p>${esc(t("radioD"))}</p><div class="acts"><a class="btn gold" href="${esc(safeUrl(c.radio)||RADIO)}" target="_blank" rel="noopener">${ic("play")} ${esc(t("listenNow"))}</a>${apps.map(([n,u])=>`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join("")}</div></div>${radioSvg()}</div></section>
  <section class="band"><div class="wrap two"><div><h2>${esc(t("about"))}</h2><p>${esc(L(c.about)||t("aboutP"))}</p></div><div><h2>${esc(t("goals"))}</h2><ul class="goals">${["g1","g2","g3","g4"].map(k=>`<li>${esc(t(k))}</li>`).join("")}</ul></div></div></section>`}
 const FT_URL="https://fushatube.pages.dev/";
-/* the owner opens FushaTube already signed in as its owner */
-document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest(`a[href^="${FT_URL}"]`);if(a&&MEM.openTube&&MEM.openTube(a.href))e.preventDefault()});
+/* the owner opens FushaTube and Zoom Al-Fusha already signed in as their owner */
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest(`a[href^="${FT_URL}"],a[href^="https://zoom-alfusha.onrender.com/"]`);if(a&&MEM.openTube&&MEM.openTube(a.href))e.preventDefault()});
 /* زوم الفصحى: الاسم والوصف والرابط من مادة zoom1 في content.js */
 const ZM_T={"ar": "افتح زوم الفصحى", "en": "Open Zoom Al-Fusha", "ru": "Открыть Zoom Аль-Фусха", "fr": "Ouvrir Zoom Al-Fusha", "uz": "Zoom Al-Fusha’ni ochish", "tr": "Zoom El-Fusha’yı aç"};
 const zmBand=()=>{const i=S.items.find(x=>x.id==="zoom1"),u=i&&i.published!==false&&safeUrl(i.url);return u?`<section class="band zmb"><div class="wrap"><div class="sh"><div><h2><span class="ftlogo">${ic("video")}</span> ${esc(S.lang==="ar"?i.title:L(i.altL)||i.alt)}</h2><p>${esc(L(i.desc))}</p></div><a class="btn gold" href="${esc(u)}" target="_blank" rel="noopener">${esc(ZM_T[S.lang]||ZM_T.en)}</a></div></div></section>`:""};
