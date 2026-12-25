@@ -413,18 +413,33 @@ window.JISR_CONTENT = {
    "series": "العربية بين يديك",
    "bookNo": 4,
    "partNo": 1,
-   "locked": false,
+   "locked": true,
    "title": "العربية بين يديك: الكتاب الرابع – الجزء الأول",
    "alt": "Arabic Between Your Hands — Book 4, Part 1",
+   "altL": {
+    "en": "Arabic Between Your Hands — Book 4, Part 1",
+    "ru": "Арабский язык перед тобой — Книга 4, часть 1",
+    "fr": "L'arabe entre tes mains — Livre 4, partie 1",
+    "uz": "Arab tili qoʻllaringizda — 4-kitob, 1-qism",
+    "tr": "el-Arabiyyetü Beyne Yedeyk — 4. Kitap, 1. Bölüm"
+   },
    "author": "عبد الرحمن الفوزان وآخرون",
    "level": "الكتاب الرابع",
    "part": "الجزء الأول",
    "unit": "",
    "lesson": "",
-   "url": "",
+   "url": "https://jisr-book4-part1.pages.dev/",
    "cover": "",
    "audio": "",
-   "desc": {},
+   "desc": {
+    "ar": "كتاب الطالب الرابع – الجزء الأول (الوحدات ١–٨)، بنسخة تفاعلية محمية برمز دخول: النصوص والقواعد، والتدريبات، وبطاقات المفردات، والاختبارات.",
+    "en": "Student Book 4, Part 1 (units 1–8) — interactive edition protected by an access code: texts, grammar, exercises, vocabulary cards and tests.",
+    "ru": "Учебник 4, часть 1 (разделы 1–8) — интерактивное издание, защищённое кодом доступа: тексты, грамматика, упражнения, карточки слов и тесты.",
+    "fr": "Livre de l’élève 4, partie 1 (unités 1–8) — édition interactive protégée par un code d’accès : textes, grammaire, exercices, cartes de vocabulaire et tests.",
+    "uz": "Oʻquvchi kitobi 4, 1-qism (1–8-boʻlimlar) — kirish kodi bilan himoyalangan interaktiv nashr: matnlar, grammatika, mashqlar, soʻz kartochkalari va testlar.",
+    "tr": "Öğrenci Kitabı 4, 1. Bölüm (1–8. üniteler) — erişim koduyla korunan etkileşimli sürüm: metinler, dil bilgisi, alıştırmalar, kelime kartları ve sınavlar."
+   },
+   "added": "2026-12-25",
    "ts": 1797254515016
   },
   {
