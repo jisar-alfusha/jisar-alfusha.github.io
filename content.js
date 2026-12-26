@@ -571,6 +571,41 @@ window.JISR_CONTENT = {
    "ts": 1797741222093
   },
   {
+   "id": "prelimru1",
+   "sectionId": "prep",
+   "type": "link",
+   "published": true,
+   "order": 2,
+   "locked": true,
+   "title": "الكتاب التمهيدي في اللغة الروسية",
+   "alt": "The Russian Preliminary Book",
+   "altL": {
+    "en": "The Russian Preliminary Book",
+    "ru": "Вводная книга по русскому языку",
+    "fr": "Le livre préparatoire de russe",
+    "uz": "Rus tili tayyorlov kitobi",
+    "tr": "Rusça Hazırlık Kitabı"
+   },
+   "author": "د. محمد عادل حسن، بمساعدة فريق عمل جسر الفصحى",
+   "level": "المستوى التمهيدي",
+   "part": "",
+   "unit": "",
+   "lesson": "١٥ درسًا",
+   "url": "https://jisr-russian-book.pages.dev/",
+   "cover": "",
+   "audio": "",
+   "desc": {
+    "ar": "الكتاب التمهيدي في تعليم اللغة الروسية لمتحدثي العربية: ١٥ درسًا مصورًا وناطقًا، مع التدريبات وبطاقات المفردات واختبارين. نسخة تفاعلية محمية برمز دخول.",
+    "en": "The Preliminary Book for learning Russian, for Arabic speakers: 15 illustrated lessons with audio, exercises, flashcards and two tests. Interactive edition protected by an access code.",
+    "ru": "Вводная книга по русскому языку для говорящих по-арабски: 15 иллюстрированных уроков с озвучкой, упражнения, карточки слов и два теста. Интерактивное издание, защищённое кодом доступа.",
+    "fr": "Le livre préparatoire de russe pour arabophones : 15 leçons illustrées avec audio, exercices, cartes de vocabulaire et deux tests. Édition interactive protégée par un code d’accès.",
+    "uz": "Arab tilida soʻzlashuvchilar uchun rus tili tayyorlov kitobi: 15 ta rasmli va ovozli dars, mashqlar, soʻz kartochkalari va ikkita test. Kirish kodi bilan himoyalangan interaktiv nashr.",
+    "tr": "Arapça konuşanlar için Rusça hazırlık kitabı: sesli ve resimli 15 ders, alıştırmalar, kelime kartları ve iki sınav. Erişim koduyla korunan etkileşimli sürüm."
+   },
+   "added": "2026-12-26T13:36:00Z",
+   "ts": 1798292177462
+  },
+  {
    "id": "zoom1",
    "sectionId": "zoom",
    "type": "link",
