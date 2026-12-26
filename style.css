@@ -518,3 +518,10 @@ html[dir=rtl] .tkt .hot{direction:rtl}html[dir=ltr] .tkt .hot{direction:ltr}
 .hd{display:flex}.hd button{all:unset;cursor:pointer;width:26px;height:36px;display:grid;place-items:center}
 .hd button::before{content:"";width:9px;height:9px;border-radius:9px;background:var(--line);transition:width .2s}.hd button[aria-current]::before{width:20px;background:var(--gold)}
 @media(max-width:960px){#hotC{bottom:calc(74px + env(safe-area-inset-bottom));inset-inline:0;margin:auto}}
+/* زر المشاركة */
+.fac{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;align-items:center}.fac .btn{margin-top:0}
+.bkw{display:flex;flex-direction:column;gap:12px}.shb{margin-top:auto;width:100%}
+.ftb .btn.ghost,.zmb .btn.ghost,.radio .btn.ghost{color:#fff}
+.pop a.li{color:inherit;text-decoration:none}.pop .li .ico{width:20px;height:20px;flex:none}
+@media(max-width:600px){.feat .fac{width:100%}.feat .fac .btn{flex:1 1 auto;width:auto}}
+@media print{.shb{display:none}}
