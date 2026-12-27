@@ -662,7 +662,7 @@ window.JISR_CONTENT = {
    "unit": "",
    "lesson": "١٢ موضوعًا",
    "url": "https://jisr-alfusha-book001.web.app/",
-   "cover": "cover-mufradati.jpg",
+   "cover": "https://jisar-alfusha.github.io/cover-mufradati.jpg",
    "audio": "",
    "desc": {
     "ar": "كتاب تفاعلي مصور للمفردات والتعبيرات الأكثر شيوعًا لمتعلمي العربية: ١٢ موضوعًا من التحية والسكن إلى التسوق والمهن، مع الألعاب والمراجعة واختبار شامل. الموضوع الأول مفتوح للجميع، والباقي برمز دخول.",
@@ -697,7 +697,7 @@ window.JISR_CONTENT = {
    "unit": "",
    "lesson": "٧٠ جملة",
    "url": "https://mohammad-adel-alfusha.web.app/",
-   "cover": "cover-madi.jpg",
+   "cover": "https://jisar-alfusha.github.io/cover-madi.jpg",
    "audio": "",
    "desc": {
     "ar": "٧٠ جملة عربية شائعة بالفعل الماضي في ثلاثة أقسام: الصلاة والعبادة، والدراسة والتعلّم، والحياة اليومية، مع الصوت والإعراب والترجمة الروسية والإنجليزية والألعاب. القسم الأول مفتوح للجميع، والباقي برمز دخول.",
