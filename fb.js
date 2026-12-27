@@ -41,8 +41,10 @@ export const watchUsers=(f,err)=>F.onSnapshot(F.collection(db,"users"),s=>f(rows
 export const watchIndex=(f,err)=>F.onSnapshot(ref(...INDEX),s=>f(parse(s)),err);
 export const watchMine=(f,err)=>F.onSnapshot(F.query(F.collection(db,"requests"),F.where("uid","==",me().uid)),s=>f(rows(s)),err);
 export const watchPending=(f,err)=>F.onSnapshot(F.query(F.collection(db,"requests"),F.where("status","==","pending")),s=>f(rows(s)),err);
-export async function getBooksKey(){try{const s=await F.getDoc(ref("meta","books"));return s.exists()?String(s.data().code||""):""}catch(e){return ""}}
-export const setBooksKey=code=>F.setDoc(ref("meta","books"),{code});
+/* a code works on one phone only, so each kind of device keeps its own; `code` is the one saved before 2026-12-27 evening, from the owner's Android phone */
+const DEV=()=>{const u=navigator.userAgent;return /iPhone|iPod/.test(u)?"iphone":/iPad/.test(u)||(/Mac OS X/.test(u)&&navigator.maxTouchPoints>1)?"ipad":/Android/.test(u)?"android":"pc"};
+export async function getBooksKey(){try{const s=await F.getDoc(ref("meta","books")),d=s.exists()?s.data():{},k=DEV();return String(d[k]||(k==="android"&&d.code)||"")}catch(e){return ""}}
+export const setBooksKey=code=>F.setDoc(ref("meta","books"),{[DEV()]:code},{merge:true});
 export async function getVideo(id){const s=await F.getDoc(ref("videos",id));return s.exists()?{id,...s.data()}:null}
 
 /* طلبات المعلم */
