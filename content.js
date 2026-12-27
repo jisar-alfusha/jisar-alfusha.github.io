@@ -606,6 +606,41 @@ window.JISR_CONTENT = {
    "ts": 1798292177462
   },
   {
+   "id": "ruread1",
+   "sectionId": "prep",
+   "type": "link",
+   "published": true,
+   "order": 3,
+   "locked": true,
+   "title": "اقرأ الروسية",
+   "alt": "Read Russian",
+   "altL": {
+    "en": "Read Russian",
+    "ru": "Читай по-русски",
+    "fr": "Lire le russe",
+    "uz": "Ruscha oʻqing",
+    "tr": "Rusça Oku"
+   },
+   "author": "د. محمد عادل حسن، بمساعدة فريق عمل جسر الفصحى",
+   "level": "المستوى التمهيدي",
+   "part": "",
+   "unit": "",
+   "lesson": "١١ محطة",
+   "url": "https://jisr-russian-reading.pages.dev/",
+   "cover": "",
+   "audio": "",
+   "desc": {
+    "ar": "تطبيق يعلّم الناطقين بالعربية قراءة الروسية من الصفر: الحروف الـ٣٣ بأصواتها، ثم المقاطع والكلمات وقواعد القراءة والجمل والنصوص، مع اختبار. نسخة تفاعلية محمية برمز دخول.",
+    "en": "An app that teaches Arabic speakers to read Russian from zero: the 33 letters with their sounds, then syllables, words, reading rules, sentences and texts, with a test. Interactive edition protected by an access code.",
+    "ru": "Приложение учит говорящих по-арабски читать по-русски с нуля: 33 буквы со звуками, слоги, слова, правила чтения, предложения и тексты, а также тест. Интерактивное издание, защищённое кодом доступа.",
+    "fr": "Une application qui apprend aux arabophones à lire le russe depuis zéro : les 33 lettres et leurs sons, puis syllabes, mots, règles de lecture, phrases et textes, avec un test. Édition interactive protégée par un code d’accès.",
+    "uz": "Arab tilida soʻzlashuvchilarga ruscha oʻqishni noldan oʻrgatadigan ilova: 33 harf va ularning tovushlari, boʻgʻinlar, soʻzlar, oʻqish qoidalari, gaplar, matnlar va test. Kirish kodi bilan himoyalangan interaktiv nashr.",
+    "tr": "Arapça konuşanlara Rusça okumayı sıfırdan öğreten uygulama: sesleriyle 33 harf, heceler, kelimeler, okuma kuralları, cümleler, metinler ve bir sınav. Erişim koduyla korunan etkileşimli sürüm."
+   },
+   "added": "2026-12-27T04:59:00Z",
+   "ts": 1798347571836
+  },
+  {
    "id": "zoom1",
    "sectionId": "zoom",
    "type": "link",
