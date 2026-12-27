@@ -627,7 +627,7 @@ window.JISR_CONTENT = {
    "unit": "",
    "lesson": "١١ محطة",
    "url": "https://jisr-russian-reading.pages.dev/",
-   "cover": "",
+   "cover": "https://jisar-alfusha.github.io/cover-ruread.jpg",
    "audio": "",
    "desc": {
     "ar": "تطبيق يعلّم الناطقين بالعربية قراءة الروسية من الصفر: الحروف الـ٣٣ بأصواتها، ثم المقاطع والكلمات وقواعد القراءة والجمل والنصوص، مع اختبار. نسخة تفاعلية محمية برمز دخول.",
