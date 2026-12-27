@@ -641,6 +641,76 @@ window.JISR_CONTENT = {
    "ts": 1798347571836
   },
   {
+   "id": "mufr1",
+   "sectionId": "prep",
+   "type": "link",
+   "published": true,
+   "order": 4,
+   "locked": true,
+   "title": "مفرداتي وتعبيراتي",
+   "alt": "My Vocabulary and Expressions",
+   "altL": {
+    "en": "My Vocabulary and Expressions",
+    "ru": "Мои слова и выражения",
+    "fr": "Mon vocabulaire et mes expressions",
+    "uz": "Mening soʻzlarim va iboralarim",
+    "tr": "Kelimelerim ve İfadelerim"
+   },
+   "author": "د. محمد عادل حسن، بمساعدة فريق عمل جسر الفصحى",
+   "level": "",
+   "part": "",
+   "unit": "",
+   "lesson": "١٢ موضوعًا",
+   "url": "https://jisr-alfusha-book001.web.app/",
+   "cover": "cover-mufradati.jpg",
+   "audio": "",
+   "desc": {
+    "ar": "كتاب تفاعلي مصور للمفردات والتعبيرات الأكثر شيوعًا لمتعلمي العربية: ١٢ موضوعًا من التحية والسكن إلى التسوق والمهن، مع الألعاب والمراجعة واختبار شامل. الموضوع الأول مفتوح للجميع، والباقي برمز دخول.",
+    "en": "An illustrated interactive book of the most common Arabic words and expressions: 12 topics, from greetings and housing to shopping and professions, with games, review and a final test. The first topic is open to all; the rest need an access code.",
+    "ru": "Иллюстрированная интерактивная книга самых употребительных арабских слов и выражений: 12 тем, от приветствия и жилья до покупок и профессий, с играми, повторением и итоговым тестом. Первая тема открыта всем, остальные — по коду доступа.",
+    "fr": "Un livre interactif illustré des mots et expressions arabes les plus courants : 12 thèmes, des salutations et du logement aux achats et aux métiers, avec jeux, révision et test final. Le premier thème est libre ; les autres demandent un code d’accès.",
+    "uz": "Eng koʻp ishlatiladigan arabcha soʻz va iboralarning rasmli interaktiv kitobi: salomlashish va uy-joydan xarid va kasblargacha 12 mavzu, oʻyinlar, takrorlash va yakuniy test bilan. Birinchi mavzu hammaga ochiq, qolganlari kirish kodi bilan.",
+    "tr": "En sık kullanılan Arapça kelime ve ifadelerin resimli etkileşimli kitabı: selamlaşma ve evden alışveriş ve mesleklere 12 konu; oyunlar, tekrar ve genel sınavla. İlk konu herkese açık, diğerleri erişim koduyla."
+   },
+   "added": "2026-12-27T06:14:00Z",
+   "ts": 1798352050103
+  },
+  {
+   "id": "madi1",
+   "sectionId": "prep",
+   "type": "link",
+   "published": true,
+   "order": 5,
+   "locked": true,
+   "title": "جمل شائعة بالفعل الماضي",
+   "alt": "Common Sentences in the Past Tense",
+   "altL": {
+    "en": "Common Sentences in the Past Tense",
+    "ru": "Распространённые предложения в прошедшем времени",
+    "fr": "Phrases courantes au passé",
+    "uz": "Oʻtgan zamondagi keng tarqalgan gaplar",
+    "tr": "Geçmiş Zamanla Yaygın Cümleler"
+   },
+   "author": "د. محمد عادل حسن، بمساعدة فريق عمل جسر الفصحى",
+   "level": "",
+   "part": "",
+   "unit": "",
+   "lesson": "٧٠ جملة",
+   "url": "https://mohammad-adel-alfusha.web.app/",
+   "cover": "cover-madi.jpg",
+   "audio": "",
+   "desc": {
+    "ar": "٧٠ جملة عربية شائعة بالفعل الماضي في ثلاثة أقسام: الصلاة والعبادة، والدراسة والتعلّم، والحياة اليومية، مع الصوت والإعراب والترجمة الروسية والإنجليزية والألعاب. القسم الأول مفتوح للجميع، والباقي برمز دخول.",
+    "en": "70 common Arabic sentences in the past tense in three sections: prayer and worship, study and learning, and daily life, with audio, parsing, Russian and English translation and games. The first section is open to all; the rest need an access code.",
+    "ru": "70 распространённых арабских предложений в прошедшем времени в трёх разделах: молитва и поклонение, учёба, повседневная жизнь — с озвучкой, иъробом, русским и английским переводом и играми. Первый раздел открыт всем, остальные — по коду доступа.",
+    "fr": "70 phrases arabes courantes au passé en trois parties : prière et adoration, études et vie quotidienne, avec audio, analyse grammaticale, traduction russe et anglaise et jeux. La première partie est libre ; les autres demandent un code d’accès.",
+    "uz": "Oʻtgan zamondagi 70 ta keng tarqalgan arabcha gap uch boʻlimda: namoz va ibodat, oʻqish va oʻrganish, kundalik hayot; ovoz, eʼrob, ruscha va inglizcha tarjima hamda oʻyinlar bilan. Birinchi boʻlim hammaga ochiq, qolganlari kirish kodi bilan.",
+    "tr": "Geçmiş zamanla 70 yaygın Arapça cümle, üç bölümde: namaz ve ibadet, ders ve öğrenim, günlük hayat; ses, i'râb, Rusça ve İngilizce çeviri ve oyunlarla. İlk bölüm herkese açık, diğerleri erişim koduyla."
+   },
+   "added": "2026-12-27T06:14:00Z",
+   "ts": 1798352050104
+  },
+  {
    "id": "zoom1",
    "sectionId": "zoom",
    "type": "link",
