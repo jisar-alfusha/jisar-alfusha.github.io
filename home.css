@@ -455,3 +455,13 @@ html[dir=rtl] .nsx{padding-inline-start:26px}@media(max-width:960px) and (max-he
 body::before{display:none}.nh{background:var(--bg)}.nng>div{background:var(--card)}
 .nnl [hidden]{display:none!important}
 .nlv{margin-top:26px}.nlv h3{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-size:clamp(20px,2vw,28px);color:var(--ink);margin-bottom:6px}.nlv .psub{margin:0 0 16px;font-size:16px}
+/* علامتا يوتيوب (فصحى تيوب) والراديو على جانبي العنوان: صغيرتان ثابتتان بلا كتابة ولا حركة ولا ظل، وتعملان عند الضغط فقط (طلب المالك) */
+.nh1{position:relative}
+.sdb{position:absolute;top:4px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--ink);border:1.500px solid #bd902d;background:var(--card);-webkit-tap-highlight-color:transparent}
+.sdb::before{content:"";position:absolute;inset:-6px}
+.sdb-ft{right:14px}.sdb-rd{left:14px}
+.sdb svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+.sdb:active{filter:brightness(.85)}
+html:not([lang=ar]) .nh1{padding-top:44px}
+@media(max-width:960px) and (orientation:portrait),(max-width:640px){.sdb{top:18px}html:not([lang=ar]) .nh1{padding-top:58px}}
+@media(max-width:960px) and (max-height:500px) and (orientation:landscape){html[lang=ar] .sdb-ft{right:-14px}html[lang=ar] .sdb-rd{left:-14px}}
