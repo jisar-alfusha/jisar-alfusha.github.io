@@ -120,7 +120,7 @@ function checkVideo(f){const id=f.dataset.i,q=V.full[id];let s=0;q.forEach((x,n)
 const J=window.JISR_JOIN;J.init({lang:()=>S.lang,t,esc,ic,pageHead:(...a)=>pageHead(...a),fb:FB});
 
 /* under the institute name: «أنت المالك / أنت عضو / أنت معلم» for whoever is signed in */
-function roleTag(){const el=$("#bRole");if(!el)return;const k=MEM.role?MEM.role():"";el.textContent=k?MEM.text(k):"";el.hidden=!k;$("#bTag").hidden=!!k}
+function roleTag(){const el=$("#bRole");if(!el)return;const k=MEM.role?MEM.role():"";document.body.classList.toggle("own",k==="rO");el.textContent=k?MEM.text(k):"";el.hidden=!k;$("#bTag").hidden=!!k}
 /* الأعضاء: member.js */
 const MEM=window.JISR_MEM;
 const lsKeys=p=>Object.keys(localStorage).filter(k=>k.startsWith("jisr."+p)).map(k=>k.slice(5));
