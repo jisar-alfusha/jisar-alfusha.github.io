@@ -483,3 +483,25 @@ body.own .top #mnB{position:relative;overflow:visible}
 body.own .top #mnB::before{content:"";position:absolute;top:1px;right:-5px;width:15px;height:13px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath d='M2 5l5.500 5L12 2l4.500 8L22 5l-2 13H4z' fill='%23ffc21a' stroke='%23946200' stroke-width='1.600' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;animation:ownl 2s ease-in-out infinite}
 @keyframes ownl{0%,100%{filter:drop-shadow(0 0 1px #ffb300)}50%{filter:drop-shadow(0 0 3px #ffb300) drop-shadow(0 0 6px #ffc93c)}}
 @media(prefers-reduced-motion:reduce){body.own .top #mnB::before{animation:none;filter:drop-shadow(0 0 3px #ffb300)}}
+/* عند قلب الهاتف: الصفحة تبدأ تحت الشريط العلوي فتظهر الصورة والعلم كاملين (طلب المالك) */
+@media(max-width:960px) and (max-height:500px) and (orientation:landscape){
+ body.bars:not(.full):not(.imm){padding-top:40px;--hh:66px}
+ body.hm.bars:not(.scr) #barB{display:none}
+}
+/* الحاسوب بالشكل نفسه: صف واحد في الأعلى، وبقية الصفحات في قائمة الشرط الثلاث، وشريط عائم في الأسفل */
+@media(min-width:1181px) and (max-width:1700px){
+ .top .bar,body.hm:not(.bars) .top .bar{flex-wrap:nowrap;gap:12px;padding-block:4px}
+ .top .brand,body.hm:not(.bars) .top .brand{flex:none!important}.top .brand>span{display:none!important}.top .brand img{height:44px}
+ .top .nav{order:0;flex:1 1 auto;justify-content:flex-start;border:0;margin:0}.top .nav .nl{min-height:40px;font-size:15.500px!important;padding:0 9px!important}
+ .top .nav>.ni:nth-child(n+7){display:none}.top .fl3:not([aria-pressed=true]){display:none}
+}
+@media(min-width:1181px) and (max-width:1340px){html[dir=ltr] .top .nav .nl{font-size:13.500px!important;padding:0 6px!important}html[dir=ltr] .top .bar{gap:7px}}
+@media(min-width:961px){
+ body:not(.full):not(.imm):not(:has(.rtool)) .mnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;z-index:40;inset-inline:0;bottom:12px;max-width:760px;margin-inline:auto;padding:4px 6px;border:1px solid rgba(255,255,255,.65);border-radius:26px;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 62%,transparent),color-mix(in srgb,var(--card) 38%,transparent));-webkit-backdrop-filter:blur(20px) saturate(1.900);backdrop-filter:blur(20px) saturate(1.900);box-shadow:0 10px 30px rgba(70,54,20,.24),inset 0 1px 1px rgba(255,255,255,.9)}
+ .mnav :is(a,button){display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:0;background:none;border-radius:21px;color:var(--ink);font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}.mnav .ico{width:21px;height:21px;padding:0}
+ .mnav [aria-current]{color:var(--head);background:color-mix(in srgb,var(--card) 65%,transparent)}
+ body:not(.full):not(.imm):not(:has(.rtool)) footer{padding-bottom:74px}
+}
+/* وضع القراءة وملء الشاشة: لا أشرطة أبدًا */
+body:is(.full,.imm) :is(.top,.tk,.mnav){display:none!important}
+@media(min-width:961px){body:not(.full):not(.imm):not(:has(.rtool)) footer::before{inset-block-end:80px;height:min(360px,62%)}}

@@ -120,6 +120,9 @@ function checkVideo(f){const id=f.dataset.i,q=V.full[id];let s=0;q.forEach((x,n)
 const J=window.JISR_JOIN;J.init({lang:()=>S.lang,t,esc,ic,pageHead:(...a)=>pageHead(...a),fb:FB});
 
 /* under the institute name: «أنت المالك / أنت عضو / أنت معلم» for whoever is signed in */
+/* عند قلب الهاتف: الشريط العلوي والسفلي ظاهران دائمًا حتى يخفيهما الطالب بالسهم (طلب المالك) */
+const LSC=matchMedia("(max-width:960px) and (max-height:500px) and (orientation:landscape)");let noBars=false;
+function setBars(){const on=LSC.matches&&!noBars;document.body.classList.toggle("bars",on);$("#barB").setAttribute("aria-expanded",on)}
 function roleTag(){const el=$("#bRole");if(!el)return;const k=MEM.role?MEM.role():"";document.body.classList.toggle("own",k==="rO");el.textContent=k?MEM.text(k):"";el.hidden=!k;$("#bTag").hidden=!!k}
 /* الأعضاء: member.js */
 const MEM=window.JISR_MEM;
@@ -383,7 +386,7 @@ function shell(){
  lab("#back","back");lab("#thB","themeT");lab("#fsB","fullT");lab("#fsX","fullX");lab("#ctB","contact");lab("#acB","account");const iB=$("#inB");iB.setAttribute("aria-label",iB.title=MEM.text("title"));cur==="member"?iB.setAttribute("aria-current","page"):iB.removeAttribute("aria-current");$("#lgB").setAttribute("aria-label",t("prefLang")+": "+LN[S.lang]);
  $("#back").hidden=hs==="home"||!hs;const pp=people();$("#ctB").hidden=!pp.length;
  const N=[["home","home","home"],["library","lib","lib"],["search","search","search"]],NV=[...N.slice(0,2),["videos","vidsNav","video"],["join",J.text("nav"),"columns"],N[2]];
- $("#nav").innerHTML=HM.nav(hs,S.admin);$("#dw>div").innerHTML=HM.drawer(hs,S.admin);$("#fl").innerHTML=HM.langs();$("#aut").innerHTML=HM.auth();{const n=$("#nav"),a=n.querySelector("[aria-current]");if(a&&n.scrollWidth>n.clientWidth){const c=a.getBoundingClientRect(),d=n.getBoundingClientRect();n.scrollLeft+=c.left+c.width/2-d.left-d.width/2}}document.body.classList.toggle("hm",cur==="home"||!cur);document.body.classList.remove("bars");$("#barB").setAttribute("aria-expanded","false");$("#barB").setAttribute("aria-label",$("#barB").title=HM.text("bars"));$("#mnB").setAttribute("aria-label",HM.text("menu"));
+ setBars();$("#nav").innerHTML=HM.nav(hs,S.admin);$("#dw>div").innerHTML=HM.drawer(hs,S.admin);$("#fl").innerHTML=HM.langs();$("#aut").innerHTML=HM.auth();{const n=$("#nav"),a=n.querySelector("[aria-current]");if(a&&n.scrollWidth>n.clientWidth){const c=a.getBoundingClientRect(),d=n.getBoundingClientRect();n.scrollLeft+=c.left+c.width/2-d.left-d.width/2}}document.body.classList.toggle("hm",cur==="home"||!cur);$("#barB").setAttribute("aria-label",$("#barB").title=HM.text("bars"));$("#mnB").setAttribute("aria-label",HM.text("menu"));
  $("#mnav").innerHTML=N.map(([r,k,i])=>`<a href="#${r}" ${at(r)}>${ic(i)}${esc(t(k))}</a>`).join("")+`<a href="#account" ${at("account")}>${ic("user")}${esc(t("account"))}</a>`+(S.admin?`<a href="#admin" ${at("admin")}>${ic("gear")}${esc(t("admin"))}</a>`:pp.length?`<button type="button" data-pop="contact" aria-haspopup="true" aria-expanded="false">${ic("phone","ico fill")}${esc(t("contact"))}</button>`:"");
  ticker();
  $("#foot").innerHTML=`${HM.foot()}<div class="wrap"><div class="fg"><div><img class="fl" src="logo-sm.webp" alt="" width="240" height="195"><h2>${esc(t("name"))}</h2><p>${esc(t("fdesc"))}</p>${safeUrl(S.settings.map)?`<p style="margin-top:8px"><a class="fpin" href="${esc(S.settings.map)}" target="_blank" rel="noopener">${ic("pin")}<span>${esc(t("locA"))}</span></a></p>`:`<p style="margin-top:8px">${esc(t("city"))}</p>`}</div>
@@ -516,7 +519,8 @@ ACT.full=()=>{const on=!document.body.classList.contains("full");setFull(on);con
  else if(fsEl()){const x=document.exitFullscreen||document.webkitExitFullscreen;try{const p=x.call(document);if(p&&p.catch)p.catch(()=>{})}catch(e){}}};
 ["fullscreenchange","webkitfullscreenchange"].forEach(ev=>document.addEventListener(ev,()=>{if(!fsEl()&&document.body.classList.contains("full"))setFull(false)}));
 /* الشريطان العلوي والسفلي: يختفيان على الحاسوب عند التمرير وعلى الهاتف الأفقي، ويعيدهما هذا الزر نحيفين */
-$("#barB").addEventListener("click",()=>{closePop();$("#barB").setAttribute("aria-expanded",document.body.classList.toggle("bars"))});
+$("#barB").addEventListener("click",()=>{closePop();const on=document.body.classList.toggle("bars");if(LSC.matches)noBars=!on;$("#barB").setAttribute("aria-expanded",on)});
+LSC.addEventListener("change",setBars);
 {const f=()=>document.body.classList.toggle("scr",scrollY>70);addEventListener("scroll",f,{passive:true});f()}
 addEventListener("hashchange",()=>{closePop();closeModal();document.body.classList.remove("imm");render()});
 new ResizeObserver(()=>document.documentElement.style.setProperty("--hh",$(".top").offsetHeight+"px")).observe($(".top"));
